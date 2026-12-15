@@ -1,5 +1,5 @@
 {
-  "app": { "name": "Free My Health", "version": "1.0.0 (1)" },
+  "app": { "name": "Actually Free Health Data", "version": "1.0.0 (1)" },
   "batch": { "count": 1, "index": 1 },
   "deleted": [
     { "id": "0C6B1D0E-2F5A-4E7B-9A51-3D3E8F9B6A11", "type": "heart_rate" }

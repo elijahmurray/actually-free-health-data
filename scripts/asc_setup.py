@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fills in the App Store Connect listing for Free My Health, idempotently.
+"""Fills in the App Store Connect listing for Actually Free Health Data, idempotently.
 
   ASC_KEY_ID=... ASC_ISSUER_ID=... uv run --with pyjwt --with cryptography scripts/asc_setup.py <step> [...]
 
@@ -14,10 +14,10 @@ from asc import call
 
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLE = "com.elijahmurray.openhealthexport"
-REPO = "https://github.com/elijahmurray/free-my-health"
+REPO = "https://github.com/elijahmurray/actually-free-health-data"
 SHOTS = ROOT / "release/screenshots/iphone-6.9"
 
-NAME = "Free My Health"
+NAME = "Actually Free Health Data"
 SUBTITLE = "Export your health data free"
 PROMO = ("Your health data is yours. Export it to your own webhook, a folder, or anywhere the share sheet goes. "
          "Free forever. No subscription. No account. Tip if it helped.")

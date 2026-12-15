@@ -13,9 +13,9 @@ BUILD="${1:-$(date +%Y%m%d%H%M)}"
 AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 
 xcodegen generate
-rm -rf build/FreeMyHealth.xcarchive build/export
+rm -rf build/ActuallyFreeHealthData.xcarchive build/export
 xcodebuild -project OpenHealthExport.xcodeproj -scheme OpenHealthExport -configuration Release \
-  -destination "generic/platform=iOS" -archivePath build/FreeMyHealth.xcarchive \
+  -destination "generic/platform=iOS" -archivePath build/ActuallyFreeHealthData.xcarchive \
   CURRENT_PROJECT_VERSION="$BUILD" "${AUTH[@]}" archive
 
 OPTS=release/ExportOptions.plist
@@ -23,6 +23,6 @@ if [ "${DESTINATION:-upload}" = "export" ]; then
   OPTS=build/ExportOptions-export.plist
   sed 's#<string>upload</string>#<string>export</string>#' release/ExportOptions.plist > "$OPTS"
 fi
-xcodebuild -exportArchive -archivePath build/FreeMyHealth.xcarchive -exportOptionsPlist "$OPTS" \
+xcodebuild -exportArchive -archivePath build/ActuallyFreeHealthData.xcarchive -exportOptionsPlist "$OPTS" \
   -exportPath build/export "${AUTH[@]}"
 echo "Done: build $BUILD"

@@ -1,8 +1,8 @@
-# Privacy Policy: Free My Health
+# Privacy Policy: Actually Free Health Data
 
 _Last updated: December 14, 2026_
 
-Free My Health is a free, open-source iOS app that exports **your** Apple Health data to destinations **you**
+Actually Free Health Data is a free, open-source iOS app that exports **your** Apple Health data to destinations **you**
 choose. This policy is short because the app collects nothing.
 
 ## The short version
@@ -21,7 +21,7 @@ the app also asks to read heart rate, active energy, and distance, so it can inc
 
 The app never writes to Apple Health.
 
-You can change or revoke access at any time in **Settings › Health › Data Access & Devices › Free My Health**.
+You can change or revoke access at any time in **Settings › Health › Data Access & Devices › Actually Free Health Data**.
 
 ## Where your data goes
 
@@ -60,6 +60,6 @@ full history is in the project's Git history.
 
 ## Contact
 
-Open an issue at https://github.com/elijahmurray/free-my-health/issues.
+Open an issue at https://github.com/elijahmurray/actually-free-health-data/issues.
 
-Free My Health isn't affiliated with or endorsed by Apple. Apple Health and HealthKit are trademarks of Apple Inc.
+Actually Free Health Data isn't affiliated with or endorsed by Apple. Apple Health and HealthKit are trademarks of Apple Inc.

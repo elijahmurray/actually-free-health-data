@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Free My Health</string>
+	<string>Actually Free Health Data</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Free My Health reads the Health data types you pick (such as workouts, heart rate, steps and sleep) and sends them only to the destinations you set up: your own webhook, a folder you choose, or the share sheet. Nothing is sent to us.</string>
+	<string>Actually Free Health Data reads the Health data types you pick (such as workouts, heart rate, steps and sleep) and sends them only to the destinations you set up: your own webhook, a folder you choose, or the share sheet. Nothing is sent to us.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Free My Health never writes to Apple Health. It only reads the data types you pick so it can export them to destinations you choose.</string>
+	<string>Actually Free Health Data never writes to Apple Health. It only reads the data types you pick so it can export them to destinations you choose.</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.elijahmurray.openhealthexport.refresh</string>

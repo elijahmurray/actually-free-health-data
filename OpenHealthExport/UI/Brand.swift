@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum Brand {
-    static let name = "Free My Health"
-    static let shortName = "Free My Health"
+    static let name = "Actually Free Health Data"
+    static let shortName = "Actually Free Health Data"
     static let accent = Color("AccentColor")
     static let coral = Color(red: 1.0, green: 0.36, blue: 0.36)
     static let orange = Color(red: 1.0, green: 0.60, blue: 0.30)

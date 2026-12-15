@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/icon.png" width="128" alt="Free My Health icon"></p>
+<p align="center"><img src="docs/icon.png" width="128" alt="Actually Free Health Data icon"></p>
 
-# Free My Health
+# Actually Free Health Data
 
 **Get your own Apple Health data out. Free. Forever. No effing subscription.**
 
@@ -62,7 +62,7 @@ Every webhook `POST` (and every JSON file) is one object, `Content-Type: applica
 {
   "schema": "open-health-export/v1",
   "exportedAt": "2026-12-14T15:02:11Z",
-  "app": { "name": "Free My Health", "version": "1.0.0 (1)" },
+  "app": { "name": "Actually Free Health Data", "version": "1.0.0 (1)" },
   "batch": { "index": 1, "count": 1 },
   "workouts": [
     {
@@ -203,4 +203,4 @@ mindful minutes, nutrition), daily totals instead of raw samples, an S3 or Googl
 
 ## License
 
-[MIT](LICENSE). Free My Health isn't affiliated with Apple. It works with Apple Health.
+[MIT](LICENSE). Actually Free Health Data isn't affiliated with Apple. It works with Apple Health.

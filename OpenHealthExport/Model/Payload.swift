@@ -5,7 +5,7 @@ struct ExportPayload: Encodable, Sendable {
     static let schemaID = "open-health-export/v1"
 
     struct AppInfo: Encodable, Sendable {
-        var name = "Free My Health"
+        var name = "Actually Free Health Data"
         var version: String
     }
 

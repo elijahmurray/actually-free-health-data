@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 @main
-struct FreeMyHealthApp: App {
+struct ActuallyFreeHealthDataApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = AppModel()
     @StateObject private var tips = TipJar()

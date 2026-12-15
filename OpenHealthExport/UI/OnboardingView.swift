@@ -16,7 +16,7 @@ struct OnboardingView: View {
             Spacer()
             BrandMark(size: 104)
             VStack(spacing: 8) {
-                Text("Free My Health")
+                Text("Actually Free\nHealth Data")
                     .font(.system(size: 36, weight: .heavy, design: .rounded))
                     .multilineTextAlignment(.center)
                 Text("Get your own Apple Health data out.\nNo subscription to see your own heart rate. Imagine.")

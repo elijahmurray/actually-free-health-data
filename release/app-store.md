@@ -1,21 +1,21 @@
-# App Store listing: Free My Health
+# App Store listing: Actually Free Health Data
 
 Source of truth for the App Store Connect metadata. `scripts/asc_setup.py` pushes it.
 
 | Field | Value |
 | --- | --- |
-| Name (30) | Free My Health |
+| Name (30) | Actually Free Health Data |
 | Subtitle (30) | Export your health data free |
 | Bundle ID | com.elijahmurray.openhealthexport |
-| SKU | free-my-health |
+| SKU | actually-free-health-data |
 | Primary category | Health & Fitness |
 | Secondary category | Utilities |
 | Price | Free |
 | Age rating | 4+ (no objectionable content). Questionnaire: all "None"; no unrestricted web access, no gambling, no user-generated content, no medical/treatment information. |
 | Copyright | 2026 Elijah Murray |
-| Support URL | https://github.com/elijahmurray/free-my-health/issues |
-| Marketing URL | https://github.com/elijahmurray/free-my-health |
-| Privacy policy URL | https://github.com/elijahmurray/free-my-health/blob/main/PRIVACY.md |
+| Support URL | https://github.com/elijahmurray/actually-free-health-data/issues |
+| Marketing URL | https://github.com/elijahmurray/actually-free-health-data |
+| Privacy policy URL | https://github.com/elijahmurray/actually-free-health-data/blob/main/PRIVACY.md |
 | App privacy | Data Not Collected |
 | Encryption | Uses only exempt encryption (HTTPS). `ITSAppUsesNonExemptEncryption = NO` |
 
@@ -50,7 +50,7 @@ PRIVATE BY DESIGN
 • Webhook tokens stay in your iPhone's Keychain
 • Open source under the MIT license
 
-Works with Apple Health. Free My Health reads only the data types you choose and never writes to Health.
+Works with Apple Health. Actually Free Health Data reads only the data types you choose and never writes to Health.
 
 ## Keywords (100)
 
@@ -62,7 +62,7 @@ First release. Your health data, out of your phone, free.
 
 ## Review notes
 
-Free My Health exports the user's own HealthKit data to destinations the user configures (their own webhook URL, a Files folder, or the share sheet). There is no account and no server operated by the developer, so no demo account is needed.
+Actually Free Health Data exports the user's own HealthKit data to destinations the user configures (their own webhook URL, a Files folder, or the share sheet). There is no account and no server operated by the developer, so no demo account is needed.
 
 To review:
 1. Tap Get started, keep the default data types, and tap Allow Health access.

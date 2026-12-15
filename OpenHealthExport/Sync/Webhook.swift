@@ -49,7 +49,7 @@ struct WebhookClient: Sendable {
         var r = URLRequest(url: try validURL(), timeoutInterval: timeout)
         r.httpMethod = "POST"
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        r.setValue("FreeMyHealth/\(AppVersion.current)", forHTTPHeaderField: "User-Agent")
+        r.setValue("ActuallyFreeHealthData/\(AppVersion.current)", forHTTPHeaderField: "User-Agent")
         for h in headers {
             let name = h.name.trimmingCharacters(in: .whitespaces)
             guard !name.isEmpty else { continue }

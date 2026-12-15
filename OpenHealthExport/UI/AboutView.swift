@@ -5,8 +5,8 @@ struct AboutView: View {
     @EnvironmentObject private var tips: TipJar
     @State private var editingTypes = false
 
-    static let repoURL = URL(string: "https://github.com/elijahmurray/free-my-health")!
-    static let privacyURL = URL(string: "https://github.com/elijahmurray/free-my-health/blob/main/PRIVACY.md")!
+    static let repoURL = URL(string: "https://github.com/elijahmurray/actually-free-health-data")!
+    static let privacyURL = URL(string: "https://github.com/elijahmurray/actually-free-health-data/blob/main/PRIVACY.md")!
 
     var body: some View {
         NavigationStack {
