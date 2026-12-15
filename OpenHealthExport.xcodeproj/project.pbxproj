@@ -256,7 +256,7 @@
 					853CAEB3F26E8CEE93FCE9E7 = {
 						DevelopmentTeam = A33UPB4P2G;
 						ProvisioningStyle = Automatic;
-						SystemCapabilities = "[\"com.apple.InAppPurchase\": [\"enabled\": 1], \"com.apple.BackgroundModes\": [\"enabled\": 1], \"com.apple.HealthKit\": [\"enabled\": 1]]";
+						SystemCapabilities = "[\"com.apple.BackgroundModes\": [\"enabled\": 1], \"com.apple.InAppPurchase\": [\"enabled\": 1], \"com.apple.HealthKit\": [\"enabled\": 1]]";
 					};
 				};
 			};

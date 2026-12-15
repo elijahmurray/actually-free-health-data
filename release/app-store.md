@@ -6,6 +6,7 @@ Source of truth for the App Store Connect metadata. `scripts/asc_setup.py` pushe
 | --- | --- |
 | Name (30) | Actually Free Health Data |
 | Subtitle (30) | Export your health data free |
+| App Store | https://apps.apple.com/app/id6847408042 |
 | Bundle ID | com.elijahmurray.openhealthexport |
 | SKU | actually-free-health-data |
 | Primary category | Health & Fitness |

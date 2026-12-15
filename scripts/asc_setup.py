@@ -97,27 +97,21 @@ def step_info(a):
         ok(s, d, f"app info localization {loc['attributes']['locale']}")
 
 
+AGE_BOOLEANS = {"advertising", "datingAndRelationships", "gambling", "healthOrWellnessTopics", "lootBox",
+                "messagingAndChat", "parentalControls", "ageAssurance", "sharedLocation", "socialMedia",
+                "socialMediaAgeRestricted", "unrestrictedWebAccess", "userGeneratedContent"}
+
+
 def step_age(a):
+    """Answers every content question with "none" / no, in one request (Apple requires them together)."""
     info = app_info(a["id"])
     decl = get(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")["data"]
-    attrs = {}
-    for k, v in decl["attributes"].items():
-        if k in ("kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride", "developerAgeRatingInfoUrl"):
-            continue
-        if isinstance(v, bool) or v is None and k.startswith(("is", "unrestricted", "gambling", "lootBox", "advertising",
-                                                               "ageAssurance", "healthOrWellness", "messaging", "parental",
-                                                               "userGenerated")):
-            attrs[k] = False
-        elif isinstance(v, str) or v is None:
-            attrs[k] = "NONE"
+    skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
+            "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
+    attrs = {k: (False if k in AGE_BOOLEANS else "NONE") for k in decl["attributes"] if k not in skip}
     s, d = call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
                 {"data": {"type": "ageRatingDeclarations", "id": decl["id"], "attributes": attrs}})
-    if not ok(s, d, "age rating"):
-        # Retry field by field so one unknown field doesn't block the rest.
-        for k, v in attrs.items():
-            s, d = call("PATCH", f"/v1/ageRatingDeclarations/{decl['id']}",
-                        {"data": {"type": "ageRatingDeclarations", "id": decl["id"], "attributes": {k: v}}})
-            ok(s, d, f"  age {k}={v}")
+    ok(s, d, "age rating: all none")
 
 
 def step_version(a):

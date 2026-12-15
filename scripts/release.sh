@@ -23,6 +23,8 @@ if [ "${DESTINATION:-upload}" = "export" ]; then
   OPTS=build/ExportOptions-export.plist
   sed 's#<string>upload</string>#<string>export</string>#' release/ExportOptions.plist > "$OPTS"
 fi
+# Export/upload uses the Xcode account's cloud signing: an API key without Admin rights can't create the
+# distribution certificate ("No signing certificate iOS Distribution found").
 xcodebuild -exportArchive -archivePath build/ActuallyFreeHealthData.xcarchive -exportOptionsPlist "$OPTS" \
-  -exportPath build/export "${AUTH[@]}"
+  -exportPath build/export -allowProvisioningUpdates
 echo "Done: build $BUILD"
