@@ -87,3 +87,30 @@ IAP review screenshot: `release/screenshots/iphone-6.9/6-tip-jar.png`.
 ## Screenshots (6.9", 1320 × 2868)
 
 `release/screenshots/iphone-6.9/`: onboarding, data picker, destinations, sync log, sync status, tip jar, export.
+
+## Review status and release
+
+1.0.0 (build 2) and the three tips were submitted on 2026-12-15 and are `WAITING_FOR_REVIEW`. The release type is
+**automatic after approval** (`AFTER_APPROVAL`), so the app goes live on its own once Apple approves it.
+
+Check status (from the repo root):
+
+```sh
+export ASC_KEY_ID=PRQ4T3F4VW ASC_ISSUER_ID=<issuer id>   # key file: ~/.appstoreconnect/private_keys/AuthKey_<id>.p8
+uv run --with pyjwt --with cryptography scripts/asc_setup.py status
+```
+
+Or open https://appstoreconnect.apple.com/apps/6847408042/distribution/ios/version/inflight. States go
+`WAITING_FOR_REVIEW` → `IN_REVIEW` → `PENDING_DEVELOPER_RELEASE`/`READY_FOR_SALE` (or `REJECTED`; then read the
+message in App Store Connect › App Review, fix it, and resubmit).
+
+Once approved:
+
+1. Nothing to click: with `AFTER_APPROVAL` it releases automatically. If it shows `PENDING_DEVELOPER_RELEASE`
+   instead, click **Release This Version** on the version page.
+2. The App Store link is https://apps.apple.com/app/id6847408042. Put it in `appStoreUrl` in
+   `src/pages/projects.js` on the Vandra branch `elijahmurray/health-export-portfolio` (PR #2) and push.
+3. Add an App Store badge or link at the top of README.md.
+
+Next version: bump `MARKETING_VERSION` in `project.yml`, then `scripts/release.sh <build>`, then
+`scripts/asc_setup.py build <build>` (attach), then `submit`.

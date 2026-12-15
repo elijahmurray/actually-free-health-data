@@ -4,6 +4,8 @@
   ASC_KEY_ID=... ASC_ISSUER_ID=... uv run --with pyjwt --with cryptography scripts/asc_setup.py <step> [...]
 
 Steps: info, age, version, screenshots, review, price, availability, iaps, build <number>, submit, status, all
+Note: the first consumable IAPs can't be attached to a version through the API; tick them on the version page in
+App Store Connect and click Submit for Review there. Later IAPs can use `submit`.
 The app record itself must exist already (the API can't create apps).
 """
 import hashlib, json, os, sys, time, urllib.request
@@ -316,8 +318,12 @@ def step_submit(a):
 
 
 def step_status(a):
-    v = version(a["id"])
-    print("app", a["id"], a["attributes"]["name"], "version", v["attributes"]["versionString"], v["attributes"]["appStoreState"])
+    print("app", a["id"], a["attributes"]["name"])
+    for v in get(f"/v1/apps/{a['id']}/appStoreVersions?filter[platform]=IOS")["data"]:
+        at = v["attributes"]
+        print("version", at["versionString"], at["appStoreState"], at.get("releaseType"))
+    for sub in get(f"/v1/reviewSubmissions?filter[app]={a['id']}")["data"]:
+        print("submission", sub["attributes"]["state"], sub["attributes"].get("submittedDate"))
     for i in get_all(f"/v1/apps/{a['id']}/inAppPurchasesV2?limit=200"):
         print("iap", i["attributes"]["productId"], i["attributes"].get("state"))
 
