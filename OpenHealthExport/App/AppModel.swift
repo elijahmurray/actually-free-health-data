@@ -125,3 +125,16 @@ final class AppModel: ObservableObject {
         SyncLog.shared.clear()
     }
 }
+
+extension AppModel {
+    func connect(_ offer: PairingOffer, selected: Set<HealthType>) -> Bool {
+        guard !demo, settings.onboarded,
+              let d = try? offer.destination(selected: selected, available: settings.types),
+              !destinations.contains(where: { $0.url == d.url }),
+              DestinationStore.appendPaired(d, to: destinations) else { return false }
+        destinations.append(d)
+        selectedTab = 1
+        reloadLog()
+        return true
+    }
+}

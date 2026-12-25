@@ -8,12 +8,25 @@ struct ActuallyFreeHealthDataApp: App {
     @StateObject private var tips = TipJar()
     @Environment(\.scenePhase) private var scenePhase
 
+    @State private var pending: Invitation?
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
                 .environmentObject(tips)
                 .tint(Brand.accent)
+                .onOpenURL { url in
+                    guard !model.demo, pending == nil else { return }
+                    pending = Invitation(link: PairingLink(url))
+                }
+                .sheet(item: Binding<Invitation?>(
+                    get: { model.settings.onboarded ? pending : nil },
+                    set: { pending = $0 }
+                )) { invitation in
+                    PairingView(link: invitation.link)
+                        .environmentObject(model)
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
@@ -55,4 +68,9 @@ enum Flags {
         let v = (Bundle.main.object(forInfoDictionaryKey: "FMHTipJarEnabled") as? String ?? "YES").uppercased()
         return v != "NO" && v != "FALSE" && v != "0"
     }
+}
+
+private struct Invitation: Identifiable {
+    let id = UUID()
+    let link: PairingLink?
 }
