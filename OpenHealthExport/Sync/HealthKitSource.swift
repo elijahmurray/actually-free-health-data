@@ -18,10 +18,13 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         case .restingHeartRate: HKQuantityType(.restingHeartRate)
         case .heartRateVariability: HKQuantityType(.heartRateVariabilitySDNN)
         case .steps: HKQuantityType(.stepCount)
+        case .walkingRunningDistance: HKQuantityType(.distanceWalkingRunning)
         case .activeEnergy: HKQuantityType(.activeEnergyBurned)
         case .exerciseMinutes: HKQuantityType(.appleExerciseTime)
         case .sleep: HKCategoryType(.sleepAnalysis)
+        case .mindfulMinutes: HKCategoryType(.mindfulSession)
         case .bodyMass: HKQuantityType(.bodyMass)
+        case .bodyFat: HKQuantityType(.bodyFatPercentage)
         }
     }
 
@@ -30,10 +33,12 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         case .heartRate, .restingHeartRate: HKUnit.count().unitDivided(by: .minute())
         case .heartRateVariability: HKUnit.secondUnit(with: .milli)
         case .steps: .count()
+        case .walkingRunningDistance: .meterUnit(with: .kilo)
         case .activeEnergy: .kilocalorie()
         case .exerciseMinutes: .minute()
         case .bodyMass: .gramUnit(with: .kilo)
-        case .workouts, .sleep: nil
+        case .bodyFat: .percent()
+        case .workouts, .sleep, .mindfulMinutes: nil
         }
     }
 
@@ -81,16 +86,25 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
                             stage: Self.sleepStage($0.value), source: $0.sourceRevision.source.name)
             }
         default:
-            let unit = Self.unit(type)!
-            batch.metrics[type] = samples.compactMap { $0 as? HKQuantitySample }.map {
-                MetricSample(id: $0.uuid.uuidString, date: $0.startDate,
-                             end: $0.endDate == $0.startDate ? nil : $0.endDate,
-                             qty: rounded($0.quantity.doubleValue(for: unit), 3) ?? 0,
-                             source: $0.sourceRevision.source.name)
+            batch.metrics[type] = samples.compactMap { sample in
+                Self.quantity(sample, type: type).map {
+                    MetricSample(id: sample.uuid.uuidString, date: sample.startDate,
+                                 end: sample.endDate == sample.startDate ? nil : sample.endDate,
+                                 qty: rounded($0, 3) ?? 0,
+                                 source: sample.sourceRevision.source.name)
+                }
             }
         }
         let anchorData = newAnchor.flatMap { try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true) }
         return FetchPage(records: batch, anchor: anchorData, hasMore: samples.count >= limit)
+    }
+
+    /// A sample's value in the type's payload units. Mindful sessions have no quantity, so theirs is the duration.
+    static func quantity(_ sample: HKSample, type: HealthType) -> Double? {
+        if type == .mindfulMinutes { return sample.endDate.timeIntervalSince(sample.startDate) / 60 }
+        guard let unit = unit(type), let sample = sample as? HKQuantitySample else { return nil }
+        let value = sample.quantity.doubleValue(for: unit)
+        return type == .bodyFat ? value * 100 : value   // HealthKit stores 18% as 0.18
     }
 
     private func anchoredQuery(_ type: HKSampleType, predicate: NSPredicate?, anchor: HKQueryAnchor?, limit: Int)

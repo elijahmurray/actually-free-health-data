@@ -7,10 +7,13 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
     case restingHeartRate
     case heartRateVariability
     case steps
+    case walkingRunningDistance
     case activeEnergy
     case exerciseMinutes
     case sleep
+    case mindfulMinutes
     case bodyMass
+    case bodyFat
 
     var id: String { rawValue }
 
@@ -21,10 +24,13 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .restingHeartRate: "Resting heart rate"
         case .heartRateVariability: "Heart rate variability"
         case .steps: "Steps"
+        case .walkingRunningDistance: "Walking + running distance"
         case .activeEnergy: "Active energy"
         case .exerciseMinutes: "Exercise minutes"
         case .sleep: "Sleep"
+        case .mindfulMinutes: "Mindful minutes"
         case .bodyMass: "Body weight"
+        case .bodyFat: "Body fat"
         }
     }
 
@@ -35,10 +41,13 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .restingHeartRate: "Daily resting heart rate, in bpm"
         case .heartRateVariability: "HRV (SDNN), in ms"
         case .steps: "Step count samples"
+        case .walkingRunningDistance: "Distance samples, in km"
         case .activeEnergy: "Active energy samples, in kcal"
         case .exerciseMinutes: "Exercise ring minutes"
         case .sleep: "Sleep stages: in bed, core, deep, REM, awake"
+        case .mindfulMinutes: "Mindful sessions, in minutes"
         case .bodyMass: "Weight, in kg"
+        case .bodyFat: "Body fat percentage"
         }
     }
 
@@ -49,10 +58,13 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .restingHeartRate: "heart.circle"
         case .heartRateVariability: "waveform.path.ecg"
         case .steps: "shoeprints.fill"
+        case .walkingRunningDistance: "figure.walk"
         case .activeEnergy: "flame.fill"
         case .exerciseMinutes: "timer"
         case .sleep: "bed.double.fill"
+        case .mindfulMinutes: "brain.head.profile"
         case .bodyMass: "scalemass.fill"
+        case .bodyFat: "percent"
         }
     }
 
@@ -65,10 +77,13 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .restingHeartRate: "resting_heart_rate"
         case .heartRateVariability: "heart_rate_variability"
         case .steps: "step_count"
+        case .walkingRunningDistance: "walking_running_distance"
         case .activeEnergy: "active_energy"
         case .exerciseMinutes: "apple_exercise_time"
         case .sleep: "sleep_analysis"
+        case .mindfulMinutes: "mindful_minutes"
         case .bodyMass: "weight_body_mass"
+        case .bodyFat: "body_fat_percentage"
         }
     }
 
@@ -78,9 +93,11 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .heartRate, .restingHeartRate: "count/min"
         case .heartRateVariability: "ms"
         case .steps: "count"
+        case .walkingRunningDistance: "km"
         case .activeEnergy: "kcal"
-        case .exerciseMinutes: "min"
+        case .exerciseMinutes, .mindfulMinutes: "min"
         case .bodyMass: "kg"
+        case .bodyFat: "%"
         case .workouts, .sleep: nil
         }
     }

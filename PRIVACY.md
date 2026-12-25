@@ -16,8 +16,9 @@ choose. This policy is short because the app collects nothing.
 
 With your permission, the app reads the Apple Health data types you pick during setup. These can include
 workouts (and, only if you turn it on, workout GPS routes), heart rate, resting heart rate, heart rate
-variability, steps, active energy, exercise minutes, sleep analysis, and body weight. When you pick workouts,
-the app also asks to read heart rate, active energy, and distance, so it can include each workout's totals.
+variability, steps, walking and running distance, active energy, exercise minutes, sleep analysis, mindful
+sessions, body weight, and body fat. When you pick workouts, the app also asks to read heart rate, active energy,
+and distance, so it can include each workout's totals.
 
 The app never writes to Apple Health.
 
