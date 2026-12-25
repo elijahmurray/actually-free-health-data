@@ -19,6 +19,27 @@
       ],
       "name": "step_count",
       "units": "count"
+    },
+    {
+      "data": [
+        { "date": "2026-12-14T07:00:00Z", "end": "2026-12-14T07:10:00Z", "id": "A1B2C3D4-0000-4000-8000-000000000002", "qty": 0.912, "source": "iPhone" }
+      ],
+      "name": "walking_running_distance",
+      "units": "km"
+    },
+    {
+      "data": [
+        { "date": "2026-12-14T13:00:00Z", "end": "2026-12-14T13:10:00Z", "id": "A1B2C3D4-0000-4000-8000-000000000003", "qty": 10, "source": "Meditation app" }
+      ],
+      "name": "mindful_minutes",
+      "units": "min"
+    },
+    {
+      "data": [
+        { "date": "2026-12-14T12:30:00Z", "id": "A1B2C3D4-0000-4000-8000-000000000004", "qty": 18.2, "source": "Scale" }
+      ],
+      "name": "body_fat_percentage",
+      "units": "%"
     }
   ],
   "schema": "open-health-export/v1",

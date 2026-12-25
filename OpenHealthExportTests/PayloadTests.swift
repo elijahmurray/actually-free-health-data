@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import OpenHealthExport
 
@@ -48,6 +49,31 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(point["end"] as? String, "2026-12-12T08:10:00Z")
         XCTAssertEqual((obj["sleep"] as! [[String: Any]])[0]["stage"] as? String, "deep")
         XCTAssertEqual((obj["deleted"] as! [[String: Any]])[0]["id"] as? String, "OLD")
+    }
+
+    func testMindfulDistanceAndBodyFatValues() throws {
+        func value(_ sample: HKSample, _ type: HealthType) throws -> Double {
+            try XCTUnwrap(HealthKitSource.quantity(sample, type: type))
+        }
+        func quantity(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ qty: Double) -> HKQuantitySample {
+            HKQuantitySample(type: HKQuantityType(id), quantity: HKQuantity(unit: unit, doubleValue: qty), start: t0, end: t0)
+        }
+        let session = HKCategorySample(type: HKCategoryType(.mindfulSession), value: HKCategoryValue.notApplicable.rawValue,
+                                       start: t0, end: t0.addingTimeInterval(630))
+        XCTAssertEqual(try value(session, .mindfulMinutes), 10.5, accuracy: 0.0001)
+        XCTAssertEqual(try value(quantity(.distanceWalkingRunning, .meter(), 1250), .walkingRunningDistance), 1.25, accuracy: 0.0001)
+        XCTAssertEqual(try value(quantity(.bodyFatPercentage, .percent(), 0.18), .bodyFat), 18, accuracy: 0.0001)
+        XCTAssertEqual(try value(quantity(.stepCount, .count(), 1200), .steps), 1200)
+    }
+
+    func testNewMetricNamesAndUnits() throws {
+        var b = HealthBatch()
+        for type in [HealthType.walkingRunningDistance, .mindfulMinutes, .bodyFat] {
+            b.metrics[type] = [MetricSample(id: type.rawValue, date: t0, end: nil, qty: 1, source: nil)]
+        }
+        let metrics = try json(ExportPayload(batch: b, exportedAt: t0, appVersion: "1"))["metrics"] as! [[String: Any]]
+        XCTAssertEqual(metrics.map { $0["name"] as! String }, ["walking_running_distance", "mindful_minutes", "body_fat_percentage"])
+        XCTAssertEqual(metrics.map { $0["units"] as! String }, ["km", "min", "%"])
     }
 
     func testEmptyArraysAlwaysPresentAndTestFlag() throws {

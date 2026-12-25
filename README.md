@@ -22,8 +22,8 @@ It's fully open source (MIT), so if it's missing something, go make it better.
 ## What it does
 
 - **Pick what to export:** workouts (type, start, end, duration, active kcal, distance, average and max heart rate,
-  plus GPS routes if you turn them on), heart rate, resting heart rate, HRV, steps, active energy, exercise
-  minutes, sleep, and body weight.
+  plus GPS routes if you turn them on), heart rate, resting heart rate, HRV, steps, walking + running
+  distance, active energy, exercise minutes, sleep, mindful minutes, body weight, and body fat.
 - **Send it where you want:**
   - **Webhook:** a JSON `POST` to any URL, with your own headers (`Authorization: Bearer …`), batching, retries
     with backoff, and a **Send test** button.
@@ -130,9 +130,12 @@ Training`, `HIIT`, `Yoga`), `start`, `end`, `durationMin`, `activeKcal`?, `dista
 | `resting_heart_rate` | Resting heart rate | `count/min` |
 | `heart_rate_variability` | HRV (SDNN) | `ms` |
 | `step_count` | Steps | `count` |
+| `walking_running_distance` | Walking + running distance | `km` |
 | `active_energy` | Active energy | `kcal` |
 | `apple_exercise_time` | Exercise minutes | `min` |
+| `mindful_minutes` | Mindful sessions (`qty` is the length) | `min` |
 | `weight_body_mass` | Body weight | `kg` |
+| `body_fat_percentage` | Body fat (18% is `18`) | `%` |
 
 Metric names match Health Auto Export's, so receivers built for that work too.
 
@@ -145,8 +148,8 @@ Metric names match Health Auto Export's, so receivers built for that work too.
 - **Dedupe by `id`.** Each POST is one page of new data, and the anchor moves after each successful page. If
   your server stores a body but the reply never reaches the phone (a timeout, say), that page is sent again.
   Every record has a stable HealthKit `id`, so upsert on it.
-- **Steps and energy are raw samples.** If you have an iPhone and a Watch, both record steps, and Apple Health
-  dedupes them when it shows totals. Sum by `source`, or prefer one, to avoid double counting.
+- **Steps, distance and energy are raw samples.** If you have an iPhone and a Watch, both record steps, and
+  Apple Health dedupes them when it shows totals. Sum by `source`, or prefer one, to avoid double counting.
 - **Batch size** is set per destination (50–5,000 records per POST, default 500).
 - **Request size:** a big first sync is sent in pages, so a single body stays small.
 
