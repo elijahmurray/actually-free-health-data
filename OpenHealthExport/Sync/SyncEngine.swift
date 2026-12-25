@@ -37,7 +37,9 @@ struct SyncEngine: Sendable {
 
     func sync(destination: Destination, types: Set<HealthType>, target: DeliveryTarget, includeRoutes: Bool) async -> DestinationSyncResult {
         var result = DestinationSyncResult()
-        for type in HealthType.sorted(types.intersection(destination.types)) {
+        let approved = destination.pairedTypes ?? destination.types
+        let allowRoutes = includeRoutes && destination.pairedTypes == nil
+        for type in HealthType.sorted(types.intersection(destination.types).intersection(approved)) {
             var pages = 0
             while pages < maxPagesPerType {
                 pages += 1
@@ -45,7 +47,7 @@ struct SyncEngine: Sendable {
                 let page: FetchPage
                 do {
                     page = try await source.fetch(type, anchor: anchor, since: destination.since,
-                                                  limit: target.pageSize, includeRoutes: includeRoutes && type == .workouts)
+                                                  limit: target.pageSize, includeRoutes: allowRoutes && type == .workouts)
                 } catch {
                     result.error = "Reading \(type.title.lowercased()): \(HealthErrors.describe(error))"
                     return result

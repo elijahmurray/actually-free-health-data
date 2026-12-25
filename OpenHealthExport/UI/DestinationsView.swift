@@ -109,11 +109,19 @@ struct DestinationEditor: View {
                     Toggle("Enabled", isOn: $draft.enabled)
                 }
                 switch draft.kind {
-                case .webhook: webhookSection
+                case .webhook:
+                    if draft.pairedTypes != nil {
+                        Section("Paired webhook") {
+                            Text(verbatim: draft.url)
+                            Text("GPS routes excluded. To change the receiver or credentials, pair again.")
+                        }
+                    } else {
+                        webhookSection
+                    }
                 case .files: filesSection
                 }
                 Section {
-                    ForEach(HealthType.sorted(model.settings.types)) { t in
+                    ForEach(HealthType.sorted(model.settings.types.intersection(draft.pairedTypes ?? model.settings.types))) { t in
                         Toggle(isOn: Binding(get: { draft.types.contains(t) },
                                              set: { if $0 { draft.types.insert(t) } else { draft.types.remove(t) } })) {
                             Label(t.title, systemImage: t.symbol)
@@ -257,6 +265,81 @@ struct DestinationEditor: View {
             Text(draft.format == .json
                  ? "Each sync writes a JSON file per data type, like heart_rate-20261214T150000Z.json."
                  : "Each data type gets one CSV file (workouts.csv, heart_rate.csv, …) and new rows are appended.")
+        }
+    }
+}
+
+struct PairingView: View {
+    let link: PairingLink?
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var loading = false
+    @State private var offer: PairingOffer?
+    @State private var selected: Set<HealthType> = []
+    @State private var failure: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let failure {
+                    Text(failure)
+                } else if let offer {
+                    Section("Send automatically to") {
+                        Text(verbatim: offer.url.absoluteString)
+                        Text("Only connect if you started this on your own account and recognize this address.")
+                    }
+                    let available = offer.types.intersection(model.settings.types)
+                    if available.isEmpty {
+                        Text("No requested types are enabled. Review your choices in About and request a new link.")
+                    } else {
+                        Section {
+                            ForEach(HealthType.sorted(available)) { type in
+                                Toggle(isOn: Binding(get: { selected.contains(type) }, set: { on in
+                                    if on { selected.insert(type) } else { selected.remove(type) }
+                                })) {
+                                    VStack(alignment: .leading) {
+                                        Text(type.title)
+                                        Text(type.subtitle).font(.caption)
+                                    }
+                                }
+                            }
+                        } footer: {
+                            Text("From now on, syncs can send selected records and deletion IDs in the background. No past samples or GPS routes. Disable or delete in Destinations to stop.")
+                        }
+                        Button("Connect and enable sync") {
+                            if model.connect(offer, selected: selected) {
+                                dismiss()
+                            } else {
+                                failure = "Couldn’t save. Check Destinations for an existing webhook or request a fresh link."
+                            }
+                        }
+                        .disabled(selected.isEmpty)
+                    }
+                } else if let link {
+                    Section("Pairing address") {
+                        Text(verbatim: link.endpoint.absoluteString)
+                        Text("Continue sends a one-time code to this address. No health records are included. You’ll review what to share next.")
+                        Button("Continue") { loading = true }.disabled(loading)
+                        if loading { ProgressView() }
+                    }
+                } else {
+                    Text("Invalid pairing link. Request a new one.")
+                }
+            }
+            .navigationTitle("Connect webhook")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+            .task(id: loading) {
+                guard loading, let link else { return }
+                do {
+                    let result = try await link.redeem()
+                    if !Task.isCancelled { offer = result }
+                } catch {
+                    failure = "Pairing failed. The code may be expired or already used. Request a new link."
+                }
+            }
         }
     }
 }
