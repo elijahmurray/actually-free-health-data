@@ -19,12 +19,15 @@ enum AppFiles {
         return try? d.decode(T.self, from: data)
     }
 
-    static func save<T: Encodable>(_ value: T, to name: String) {
+    @discardableResult
+    static func save<T: Encodable>(_ value: T, to name: String) -> Bool {
         let e = JSONEncoder()
         e.dateEncodingStrategy = .iso8601
         e.outputFormatting = [.sortedKeys]
-        guard let data = try? e.encode(value) else { return }
-        try? data.write(to: url(name), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        do {
+            try e.encode(value).write(to: url(name), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            return true
+        } catch { return false }
     }
 }
 

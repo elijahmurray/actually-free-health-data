@@ -27,6 +27,7 @@ It's fully open source (MIT), so if it's missing something, go make it better.
 - **Send it where you want:**
   - **Webhook:** a JSON `POST` to any URL, with your own headers (`Authorization: Bearer …`), batching, retries
     with backoff, and a **Send test** button.
+    Compatible receivers can also offer a [pairing link](docs/pairing.md) to skip typing the URL and headers.
   - **Files / iCloud Drive:** JSON or CSV, written to any folder you pick in the Files app.
   - **Export now:** any date range, as JSON or CSV, through the share sheet (AirDrop, Mail, Save to Files…).
   - **Agent Office preset:** fills in a webhook that matches [Agent Office](#agent-office)'s ingest.

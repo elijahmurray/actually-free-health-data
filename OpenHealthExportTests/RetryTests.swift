@@ -134,3 +134,97 @@ final class RetryTests: XCTestCase {
         XCTAssertNoThrow(try WebhookClient(url: " https://x.com/a ", headers: []).validURL())
     }
 }
+
+final class PairingTests: XCTestCase {
+    private let link = "afhd://pair/v1/receiver.example/abcdefghijklmnopqrstuv"
+    private let token = "test-only-secret-value"
+
+    private func reply(path: String = "/health", types: [String] = ["steps", "sleep"],
+                       ttl: Double = 120, credential: String? = nil) throws -> Data {
+        try JSONSerialization.data(withJSONObject: [
+            "token": credential ?? token, "path": path, "types": types,
+            "expiresAt": ISO8601DateFormatter().string(from: Date().addingTimeInterval(ttl))
+        ])
+    }
+
+    func testRejectsAmbiguousLinks() throws {
+        for bad in [link + "?token=x", link + "#x", link + "/more", "afhd://pair/v1/a.example/short",
+                    link.replacingOccurrences(of: "v1", with: "v2")] {
+            XCTAssertNil(PairingLink(try XCTUnwrap(URL(string: bad))))
+        }
+        for host in ["a@b.example", "localhost", "a.example:80", "a..example", "127.0.0.1", "-a.example"] {
+            let url = try XCTUnwrap(URL(string: link.replacingOccurrences(of: "receiver.example", with: host)))
+            XCTAssertNil(PairingLink(url))
+        }
+    }
+
+    private struct Receiver: HTTPTransport {
+        let data: Data
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            XCTAssertEqual(request.url?.absoluteString, "https://receiver.example/.well-known/afhd/pair/v1")
+            XCTAssertEqual(request.httpMethod, "POST")
+            XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+            XCTAssertEqual(try JSONDecoder().decode([String: String].self, from: XCTUnwrap(request.httpBody)),
+                           ["code": "abcdefghijklmnopqrstuv"])
+            return (data, HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil,
+                                          headerFields: ["Content-Type": "application/json"])!)
+        }
+    }
+
+    func testLinkToDestinationRequiresConsentAndKeepsSecretOutOfJSON() async throws {
+        let invitation = try XCTUnwrap(PairingLink(URL(string: link)!))
+        let offer = try await invitation.redeem(using: Receiver(data: reply()))
+        for selected: Set<HealthType> in [[], [.sleep], [.workouts]] {
+            XCTAssertThrowsError(try offer.destination(selected: selected, available: [.steps, .workouts]))
+        }
+        let now = Date()
+        XCTAssertThrowsError(try offer.destination(selected: [.steps], available: [.steps], now: now.addingTimeInterval(301)))
+        let d = try offer.destination(selected: [.steps], available: [.steps], now: now)
+        XCTAssertGreaterThanOrEqual(d.since, now)
+        XCTAssertEqual(d.url, "https://receiver.example/health")
+        XCTAssertEqual(d.types, [.steps])
+        XCTAssertEqual(d.headers.first?.value, "Bearer " + token)
+        let json = try JSONEncoder().encode(d)
+        XCTAssertFalse(String(decoding: json, as: UTF8.self).contains(token))
+        XCTAssertEqual(try JSONDecoder().decode(Destination.self, from: json).pairedTypes, [.steps])
+    }
+
+    func testRejectsUnsafeOffers() throws {
+        let endpoint = try XCTUnwrap(PairingLink(URL(string: link)!)).endpoint
+        for data in try [reply(path: "//other.example"), reply(path: "/../x"), reply(path: "/x?token=y"),
+                         reply(types: []), reply(types: ["unknown"]), reply(types: ["steps", "steps"]),
+                         reply(ttl: -1), reply(ttl: 600), reply(credential: token + "\r\nX: y")] {
+            XCTAssertThrowsError(try PairingOffer(data, endpoint: endpoint))
+        }
+    }
+
+    func testNoRetryForRedirectExpiredOrUsedCode() async throws {
+        let invitation = try XCTUnwrap(PairingLink(URL(string: link)!))
+        for status in [307, 409, 410, 503] {
+            let transport = ScriptedTransport([.status(status)])
+            do {
+                _ = try await invitation.redeem(using: transport)
+                XCTFail("Expected rejection")
+            } catch { XCTAssertEqual(transport.requests.count, 1) }
+        }
+    }
+}
+
+extension PairingTests {
+    func testPairedWebhookRejectsRedirectsAndSuppressesResponseText() async throws {
+        let invitation = try XCTUnwrap(PairingLink(URL(string: link)!))
+        let offer = try await invitation.redeem(using: Receiver(data: reply()))
+        let destination = try offer.destination(selected: [.steps], available: [.steps])
+        var client = WebhookClient.pairedWebhook(destination)
+        let session = try XCTUnwrap((client.transport as? URLSessionTransport)?.session)
+        XCTAssertTrue(session.delegate is NoRedirect)
+        XCTAssertNil(session.configuration.httpCookieStorage)
+        client.transport = ScriptedTransport([.status(400)])
+        do {
+            _ = try await client.sendTest()
+            XCTFail("Expected HTTP failure")
+        } catch {
+            XCTAssertEqual(error as? DeliveryError, .http(status: 400, body: "", retryAfter: nil))
+        }
+    }
+}
