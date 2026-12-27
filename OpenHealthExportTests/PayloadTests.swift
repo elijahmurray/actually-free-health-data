@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import OpenHealthExport
 
@@ -70,6 +71,19 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(parts.last?.deleted.first?.id, "OLD")
         XCTAssertEqual(HealthBatch().split(maxRecords: 3).count, 0)
         XCTAssertEqual(sampleBatch().split(maxRecords: 100).count, 1)
+    }
+
+    func testVO2MaxExport() {
+        let type = HealthType.vo2Max
+        XCTAssertFalse(HealthType.agentOfficeTypes.contains(type))
+        XCTAssertEqual(HealthKitSource.sampleType(type), HKQuantityType(.vo2Max))
+        XCTAssertEqual(HealthKitSource.unit(type), HKUnit(from: "mL/(kg*min)"))
+        var batch = HealthBatch()
+        batch.metrics[type] = [MetricSample(id: "M", date: t0, qty: 42.5)]
+        let metric = ExportPayload(batch: batch).metrics.first
+        XCTAssertEqual(metric?.name, "vo2_max")
+        XCTAssertEqual(metric?.units, "mL/kg/min")
+        XCTAssertEqual(CSVExport.tables(for: batch).first?.filename, "vo2_max.csv")
     }
 
     func testCSV() {

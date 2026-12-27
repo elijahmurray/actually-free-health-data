@@ -129,6 +129,7 @@ Training`, `HIIT`, `Yoga`), `start`, `end`, `durationMin`, `activeKcal`?, `dista
 | `heart_rate` | Heart rate | `count/min` |
 | `resting_heart_rate` | Resting heart rate | `count/min` |
 | `heart_rate_variability` | HRV (SDNN) | `ms` |
+| `vo2_max` | VO₂ max | `mL/kg/min` |
 | `step_count` | Steps | `count` |
 | `active_energy` | Active energy | `kcal` |
 | `apple_exercise_time` | Exercise minutes | `min` |
