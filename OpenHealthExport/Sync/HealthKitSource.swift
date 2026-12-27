@@ -37,11 +37,39 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         }
     }
 
-    static let workoutDistanceTypes: [HKQuantityType] = [
-        HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling),
-        HKQuantityType(.distanceSwimming), HKQuantityType(.distanceDownhillSnowSports),
-        HKQuantityType(.distanceWheelchair),
-    ]
+    // Order also defines the fallback for workouts without a matching distance.
+    static let workoutDistances: [(HKQuantityTypeIdentifier, [HKWorkoutActivityType])] = {
+        var types: [(HKQuantityTypeIdentifier, [HKWorkoutActivityType])] = [
+            (.distanceWalkingRunning, [.walking, .running, .hiking]),
+            (.distanceCycling, [.cycling, .handCycling]),
+            (.distanceSwimming, [.swimming]),
+            (.distanceDownhillSnowSports, [.downhillSkiing, .snowboarding, .snowSports]),
+            (.distanceWheelchair, [.wheelchairWalkPace, .wheelchairRunPace]),
+        ]
+        if #available(iOS 18, macOS 15, *) {
+            types += [
+                (.distanceCrossCountrySkiing, [.crossCountrySkiing]),
+                (.distanceSkatingSports, [.skatingSports]),
+                (.distanceRowing, [.rowing]),
+                (.distancePaddleSports, [.paddleSports]),
+            ]
+        }
+        return types
+    }()
+
+    static func setDistance(on record: inout WorkoutRecord, activity: HKWorkoutActivityType,
+                            meters: (HKQuantityTypeIdentifier) -> Double?) {
+        var selected: String?
+        var stats: [String: Double] = [:]
+        for (id, activities) in workoutDistances {
+            guard let value = meters(id), value.isFinite, value > 0 else { continue }
+            stats[id.rawValue] = value
+            if selected == nil || activities.contains(activity) { selected = id.rawValue }
+        }
+        record.distanceType = selected
+        record.distanceKm = rounded(selected.flatMap { stats[$0] }.map { $0 / 1000 }, 3)
+        record.distanceStatsMeters = stats.count > 1 ? stats : nil
+    }
 
     /// Exactly what we ask to read. Workouts also need heart rate, active energy and distance so their totals can
     /// be read; routes only when the user turned them on.
@@ -50,7 +78,7 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         if types.contains(.workouts) {
             out.insert(HKQuantityType(.heartRate))
             out.insert(HKQuantityType(.activeEnergyBurned))
-            workoutDistanceTypes.forEach { out.insert($0) }
+            for (id, _) in workoutDistances { out.insert(HKQuantityType(id)) }
             if includeRoutes { out.insert(HKSeriesType.workoutRoute()) }
         }
         return out
@@ -126,10 +154,6 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
 
     private func workoutRecord(_ w: HKWorkout, includeRoute: Bool) async -> WorkoutRecord {
         let kcal = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
-        var meters: Double?
-        for t in Self.workoutDistanceTypes {
-            if let m = w.statistics(for: t)?.sumQuantity()?.doubleValue(for: .meter()), m > 0 { meters = m; break }
-        }
         let bpm = HKUnit.count().unitDivided(by: .minute())
         let hrStats = w.statistics(for: HKQuantityType(.heartRate))
         var avgHr = hrStats?.averageQuantity()?.doubleValue(for: bpm)
@@ -139,16 +163,19 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         }
         var route: [RoutePoint]?
         if includeRoute { route = await routePoints(for: w) }
-        return WorkoutRecord(
+        var record = WorkoutRecord(
             id: w.uuid.uuidString,
             type: WorkoutNames.name(w.workoutActivityType),
             start: w.startDate, end: w.endDate,
             durationMin: rounded(w.duration / 60) ?? 0,
             activeKcal: rounded(kcal, 1),
-            distanceKm: rounded(meters.map { $0 / 1000 }, 3),
             avgHr: rounded(avgHr, 1), maxHr: rounded(maxHr, 1),
             source: w.sourceRevision.source.name,
             route: route)
+        Self.setDistance(on: &record, activity: w.workoutActivityType) { id in
+            w.statistics(for: HKQuantityType(id))?.sumQuantity()?.doubleValue(for: .meter())
+        }
+        return record
     }
 
     /// Fallback for workouts whose stats don't include heart rate (some third-party apps).

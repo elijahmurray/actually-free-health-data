@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import OpenHealthExport
 
@@ -35,6 +36,39 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(w["avgHr"] as? Double, 150)
         XCTAssertEqual(w["id"] as? String, "W1")
         XCTAssertNil(w["route"], "route is omitted unless enabled")
+    }
+
+    func testSkiDistanceInPayload() throws {
+        var batch = sampleBatch()
+        batch.workouts[0].type = "Downhill Skiing"
+        let stats: [HKQuantityTypeIdentifier: Double] = [.distanceWalkingRunning: 200, .distanceDownhillSnowSports: 4321]
+        HealthKitSource.setDistance(on: &batch.workouts[0], activity: .downhillSkiing) { stats[$0] }
+        let payload = try json(ExportPayload(batch: batch))
+        let workout = (payload["workouts"] as! [[String: Any]])[0]
+        XCTAssertEqual(workout["distanceKm"] as? Double, 4.321)
+        XCTAssertEqual(workout["distanceType"] as? String, HKQuantityTypeIdentifier.distanceDownhillSnowSports.rawValue)
+        let distances = workout["distanceStatsMeters"] as? [String: Double]
+        XCTAssertEqual(distances?[HKQuantityTypeIdentifier.distanceWalkingRunning.rawValue], 200)
+        XCTAssertEqual(distances?[HKQuantityTypeIdentifier.distanceDownhillSnowSports.rawValue], 4321)
+    }
+
+    func testWorkoutDistancePriorityAndFallback() {
+        var record = sampleBatch().workouts[0]
+        var stats: [HKQuantityTypeIdentifier: Double] = [.distanceWalkingRunning: 100, .distanceCycling: 2500]
+        HealthKitSource.setDistance(on: &record, activity: .cycling) { stats[$0] }
+        XCTAssertEqual(record.distanceKm, 2.5)
+        if #available(iOS 18, macOS 15, *) {
+            stats[.distanceSkatingSports] = 3000
+            HealthKitSource.setDistance(on: &record, activity: .skatingSports) { stats[$0] }
+            XCTAssertEqual(record.distanceKm, 3)
+        }
+        stats = [.distanceWalkingRunning: 100, .distanceCycling: 0]
+        HealthKitSource.setDistance(on: &record, activity: .cycling) { stats[$0] }
+        XCTAssertEqual(record.distanceKm, 0.1)
+        XCTAssertNil(record.distanceStatsMeters)
+        HealthKitSource.setDistance(on: &record, activity: .running) { _ in nil }
+        XCTAssertNil(record.distanceKm)
+        XCTAssertNil(record.distanceType)
     }
 
     func testMetricsUseHealthAutoExportNamesAndUnits() throws {

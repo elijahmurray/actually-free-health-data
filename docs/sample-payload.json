@@ -30,6 +30,7 @@
       "activeKcal": 412.3,
       "avgHr": 151.2,
       "distanceKm": 8.04,
+      "distanceType": "HKQuantityTypeIdentifierDistanceWalkingRunning",
       "durationMin": 45.5,
       "end": "2026-12-14T14:45:30Z",
       "id": "9F8E7D6C-5B4A-4392-8170-6F5E4D3C2B1A",

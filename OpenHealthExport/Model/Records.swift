@@ -9,6 +9,8 @@ struct WorkoutRecord: Codable, Equatable, Sendable {
     var durationMin: Double
     var activeKcal: Double?
     var distanceKm: Double?
+    var distanceType: String?
+    var distanceStatsMeters: [String: Double]?
     var avgHr: Double?
     var maxHr: Double?
     var source: String?

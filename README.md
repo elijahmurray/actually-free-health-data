@@ -73,6 +73,7 @@ Every webhook `POST` (and every JSON file) is one object, `Content-Type: applica
       "durationMin": 45.5,
       "activeKcal": 412.3,
       "distanceKm": 8.04,
+      "distanceType": "HKQuantityTypeIdentifierDistanceWalkingRunning",
       "avgHr": 151.2,
       "maxHr": 176,
       "source": "Apple Watch",
@@ -119,6 +120,10 @@ All dates are ISO 8601 in UTC (`2026-12-14T15:02:11Z`). Optional numbers are lef
 **Workout:** `id` (HealthKit UUID), `type` (as the Fitness app names it, like `Running`, `Traditional Strength
 Training`, `HIIT`, `Yoga`), `start`, `end`, `durationMin`, `activeKcal`?, `distanceKm`?, `avgHr`?, `maxHr`?,
 `source`? (the app or device that recorded it), `route`? (only when routes are turned on: `{ t, lat, lon, alt? }`).
+
+`distanceType` identifies the HealthKit statistic used for `distanceKm`. The activity's distance takes
+priority, with the first positive distance as fallback. When several distances are positive,
+`distanceStatsMeters` includes each in metres keyed by HealthKit identifier.
 
 **Metric sample:** `id`, `date` (start), `end`? (only when it differs from `date`), `qty`, `source`?.
 
