@@ -14,6 +14,11 @@
       "units": "count/min"
     },
     {
+      "data": [{ "date": "2026-12-14T12:00:00Z", "id": "AFC750FA-0ED1-4FD3-BAC2-72BFB6897682", "qty": 42.5 }],
+      "name": "vo2_max",
+      "units": "mL/kg/min"
+    },
+    {
       "data": [
         { "date": "2026-12-14T07:00:00Z", "end": "2026-12-14T07:10:00Z", "id": "A1B2C3D4-0000-4000-8000-000000000001", "qty": 1204, "source": "iPhone" }
       ],

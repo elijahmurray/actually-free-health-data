@@ -17,6 +17,7 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         case .heartRate: HKQuantityType(.heartRate)
         case .restingHeartRate: HKQuantityType(.restingHeartRate)
         case .heartRateVariability: HKQuantityType(.heartRateVariabilitySDNN)
+        case .vo2Max: HKQuantityType(.vo2Max)
         case .steps: HKQuantityType(.stepCount)
         case .activeEnergy: HKQuantityType(.activeEnergyBurned)
         case .exerciseMinutes: HKQuantityType(.appleExerciseTime)
@@ -29,6 +30,7 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         switch type {
         case .heartRate, .restingHeartRate: HKUnit.count().unitDivided(by: .minute())
         case .heartRateVariability: HKUnit.secondUnit(with: .milli)
+        case .vo2Max: .literUnit(with: .milli).unitDivided(by: .gramUnit(with: .kilo)).unitDivided(by: .minute())
         case .steps: .count()
         case .activeEnergy: .kilocalorie()
         case .exerciseMinutes: .minute()

@@ -6,6 +6,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
     case heartRate
     case restingHeartRate
     case heartRateVariability
+    case vo2Max
     case steps
     case activeEnergy
     case exerciseMinutes
@@ -20,6 +21,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .heartRate: "Heart rate"
         case .restingHeartRate: "Resting heart rate"
         case .heartRateVariability: "Heart rate variability"
+        case .vo2Max: "VO₂ max"
         case .steps: "Steps"
         case .activeEnergy: "Active energy"
         case .exerciseMinutes: "Exercise minutes"
@@ -34,6 +36,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .heartRate: "Every heart rate sample, in bpm"
         case .restingHeartRate: "Daily resting heart rate, in bpm"
         case .heartRateVariability: "HRV (SDNN), in ms"
+        case .vo2Max: "Cardio fitness in mL/kg/min"
         case .steps: "Step count samples"
         case .activeEnergy: "Active energy samples, in kcal"
         case .exerciseMinutes: "Exercise ring minutes"
@@ -48,6 +51,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .heartRate: "heart.fill"
         case .restingHeartRate: "heart.circle"
         case .heartRateVariability: "waveform.path.ecg"
+        case .vo2Max: "lungs.fill"
         case .steps: "shoeprints.fill"
         case .activeEnergy: "flame.fill"
         case .exerciseMinutes: "timer"
@@ -64,6 +68,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         case .heartRate: "heart_rate"
         case .restingHeartRate: "resting_heart_rate"
         case .heartRateVariability: "heart_rate_variability"
+        case .vo2Max: "vo2_max"
         case .steps: "step_count"
         case .activeEnergy: "active_energy"
         case .exerciseMinutes: "apple_exercise_time"
@@ -77,6 +82,7 @@ enum HealthType: String, CaseIterable, Codable, Identifiable, Hashable, Sendable
         switch self {
         case .heartRate, .restingHeartRate: "count/min"
         case .heartRateVariability: "ms"
+        case .vo2Max: "mL/kg/min"
         case .steps: "count"
         case .activeEnergy: "kcal"
         case .exerciseMinutes: "min"
