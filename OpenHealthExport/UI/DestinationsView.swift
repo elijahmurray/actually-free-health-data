@@ -31,7 +31,7 @@ struct DestinationsView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(d.name).font(.body.weight(.medium)).foregroundStyle(.primary)
                                     Text(d.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                                    Text(HealthType.sorted(d.types).map(\.title).joined(separator: ", "))
+                                    Text(HealthType.choices(in: d.types).map(\.title).joined(separator: ", "))
                                         .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                                 }
                                 Spacer()
@@ -113,9 +113,8 @@ struct DestinationEditor: View {
                 case .files: filesSection
                 }
                 Section {
-                    ForEach(HealthType.sorted(model.settings.types)) { t in
-                        Toggle(isOn: Binding(get: { draft.types.contains(t) },
-                                             set: { if $0 { draft.types.insert(t) } else { draft.types.remove(t) } })) {
+                    ForEach(HealthType.choices(in: model.settings.types)) { t in
+                        Toggle(isOn: $draft.types[t]) {
                             Label(t.title, systemImage: t.symbol)
                         }
                     }

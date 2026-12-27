@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import OpenHealthExport
 
@@ -35,6 +36,46 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(w["avgHr"] as? Double, 150)
         XCTAssertEqual(w["id"] as? String, "W1")
         XCTAssertNil(w["route"], "route is omitted unless enabled")
+    }
+
+    func testNutritionSwitch() {
+        var selected = Set(HealthType.allCases)
+        let nutrition = HealthType.choices().first { $0.title == "Nutrition" }!
+        XCTAssertEqual(nutrition.types.count, 39)
+        XCTAssertTrue(selected[nutrition])
+        selected[nutrition] = false
+        XCTAssertEqual(selected, Set(HealthType.allCases.filter { !$0.rawValue.hasPrefix("dietary") }))
+        XCTAssertFalse(HealthType.choices(in: selected).contains(nutrition))
+        selected[nutrition] = true
+        XCTAssertEqual(selected, Set(HealthType.allCases))
+    }
+
+    func testNutritionMetrics() {
+        let types = HealthType.allCases.filter { $0.rawValue.hasPrefix("dietary") }
+        XCTAssertEqual(types.count, 39)
+        XCTAssertEqual(HealthType.dietaryFatMonounsaturated.metricName, "monosaturated_fat")
+        XCTAssertTrue(HealthType.agentOfficeTypes.isDisjoint(with: types))
+        var batch = HealthBatch()
+        for type in types {
+            let sample = HealthKitSource.sampleType(type) as! HKQuantityType
+            let unit = HealthKitSource.unit(type)!
+            let nutrient = type.rawValue.dropFirst("dietary".count)
+            XCTAssertEqual(sample.identifier, "HKQuantityTypeIdentifierDietary" + nutrient)
+            XCTAssertTrue(sample.is(compatibleWith: unit), type.title)
+            XCTAssertEqual(unit.unitString, type.units)
+            batch.metrics[type] = [MetricSample(id: type.id, date: t0, qty: 1.5)]
+        }
+        let metrics = ExportPayload(batch: batch).metrics
+        XCTAssertEqual(Set(metrics.map(\.name)).count, types.count)
+        XCTAssertEqual(CSVExport.tables(for: batch).map(\.filename), metrics.map { $0.name + ".csv" })
+    }
+
+    func testWaterUsesMillilitres() {
+        let unit = HealthKitSource.unit(.dietaryWater)!
+        let us = HKQuantity(unit: .fluidOunceUS(), doubleValue: 8)
+        let uk = HKQuantity(unit: .fluidOunceImperial(), doubleValue: 8)
+        XCTAssertEqual(us.doubleValue(for: unit), 236.588, accuracy: 0.001)
+        XCTAssertEqual(uk.doubleValue(for: unit), 227.305, accuracy: 0.001)
     }
 
     func testMetricsUseHealthAutoExportNamesAndUnits() throws {

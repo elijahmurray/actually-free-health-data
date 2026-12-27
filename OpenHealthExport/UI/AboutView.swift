@@ -71,7 +71,7 @@ struct AboutView: View {
                         HStack {
                             Label("Data types", systemImage: "list.bullet")
                             Spacer()
-                            Text("\(model.settings.types.count)").foregroundStyle(.secondary)
+                            Text("\(HealthType.choices(in: model.settings.types).count)").foregroundStyle(.secondary)
                         }
                         .contentShape(Rectangle())
                     }
@@ -108,9 +108,8 @@ struct TypesEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    ForEach(HealthType.allCases) { t in
-                        TypeToggle(type: t, isOn: Binding(get: { types.contains(t) },
-                                                          set: { if $0 { types.insert(t) } else { types.remove(t) } }))
+                    ForEach(HealthType.choices()) { t in
+                        TypeToggle(type: t, isOn: $types[t])
                     }
                 } footer: {
                     Text("Turning a type on asks iOS for permission to read it. To revoke access, use Settings › Health › Data Access & Devices.")

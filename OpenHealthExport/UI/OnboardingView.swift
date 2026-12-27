@@ -47,9 +47,9 @@ struct OnboardingView: View {
         NavigationStack {
             Form {
                 Section {
-                    ForEach(HealthType.allCases) { type in
-                        TypeToggle(type: type, isOn: binding(type))
-                        if type == .workouts && types.contains(.workouts) {
+                    ForEach(HealthType.choices()) { choice in
+                        TypeToggle(type: choice, isOn: $types[choice])
+                        if choice.types.contains(.workouts) && types.contains(.workouts) {
                             Toggle(isOn: $includeRoutes) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Include GPS routes")
@@ -91,10 +91,6 @@ struct OnboardingView: View {
         }
     }
 
-    private func binding(_ t: HealthType) -> Binding<Bool> {
-        Binding(get: { types.contains(t) }, set: { on in if on { types.insert(t) } else { types.remove(t) } })
-    }
-
     init() {
         _page = State(initialValue: Launch.args.contains("-picker") ? 1 : 0)
     }
@@ -112,7 +108,7 @@ private struct Point: View {
 }
 
 struct TypeToggle: View {
-    var type: HealthType
+    var type: HealthType.Choice
     @Binding var isOn: Bool
     var body: some View {
         Toggle(isOn: $isOn) {

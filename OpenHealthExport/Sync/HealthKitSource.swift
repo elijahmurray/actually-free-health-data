@@ -22,6 +22,45 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         case .exerciseMinutes: HKQuantityType(.appleExerciseTime)
         case .sleep: HKCategoryType(.sleepAnalysis)
         case .bodyMass: HKQuantityType(.bodyMass)
+        case .dietaryEnergyConsumed: HKQuantityType(.dietaryEnergyConsumed)
+        case .dietaryProtein: HKQuantityType(.dietaryProtein)
+        case .dietaryCarbohydrates: HKQuantityType(.dietaryCarbohydrates)
+        case .dietaryFiber: HKQuantityType(.dietaryFiber)
+        case .dietarySugar: HKQuantityType(.dietarySugar)
+        case .dietaryFatTotal: HKQuantityType(.dietaryFatTotal)
+        case .dietaryFatSaturated: HKQuantityType(.dietaryFatSaturated)
+        case .dietaryFatMonounsaturated: HKQuantityType(.dietaryFatMonounsaturated)
+        case .dietaryFatPolyunsaturated: HKQuantityType(.dietaryFatPolyunsaturated)
+        case .dietaryCholesterol: HKQuantityType(.dietaryCholesterol)
+        case .dietaryWater: HKQuantityType(.dietaryWater)
+        case .dietaryCaffeine: HKQuantityType(.dietaryCaffeine)
+        case .dietarySodium: HKQuantityType(.dietarySodium)
+        case .dietaryPotassium: HKQuantityType(.dietaryPotassium)
+        case .dietaryCalcium: HKQuantityType(.dietaryCalcium)
+        case .dietaryIron: HKQuantityType(.dietaryIron)
+        case .dietaryMagnesium: HKQuantityType(.dietaryMagnesium)
+        case .dietaryPhosphorus: HKQuantityType(.dietaryPhosphorus)
+        case .dietaryZinc: HKQuantityType(.dietaryZinc)
+        case .dietaryChloride: HKQuantityType(.dietaryChloride)
+        case .dietaryCopper: HKQuantityType(.dietaryCopper)
+        case .dietaryManganese: HKQuantityType(.dietaryManganese)
+        case .dietaryChromium: HKQuantityType(.dietaryChromium)
+        case .dietaryIodine: HKQuantityType(.dietaryIodine)
+        case .dietaryMolybdenum: HKQuantityType(.dietaryMolybdenum)
+        case .dietarySelenium: HKQuantityType(.dietarySelenium)
+        case .dietaryVitaminA: HKQuantityType(.dietaryVitaminA)
+        case .dietaryThiamin: HKQuantityType(.dietaryThiamin)
+        case .dietaryRiboflavin: HKQuantityType(.dietaryRiboflavin)
+        case .dietaryNiacin: HKQuantityType(.dietaryNiacin)
+        case .dietaryPantothenicAcid: HKQuantityType(.dietaryPantothenicAcid)
+        case .dietaryVitaminB6: HKQuantityType(.dietaryVitaminB6)
+        case .dietaryBiotin: HKQuantityType(.dietaryBiotin)
+        case .dietaryFolate: HKQuantityType(.dietaryFolate)
+        case .dietaryVitaminB12: HKQuantityType(.dietaryVitaminB12)
+        case .dietaryVitaminC: HKQuantityType(.dietaryVitaminC)
+        case .dietaryVitaminD: HKQuantityType(.dietaryVitaminD)
+        case .dietaryVitaminE: HKQuantityType(.dietaryVitaminE)
+        case .dietaryVitaminK: HKQuantityType(.dietaryVitaminK)
         }
     }
 
@@ -34,6 +73,7 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
         case .exerciseMinutes: .minute()
         case .bodyMass: .gramUnit(with: .kilo)
         case .workouts, .sleep: nil
+        default: type.units.map { HKUnit(from: $0) }
         }
     }
 

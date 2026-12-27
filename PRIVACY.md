@@ -19,6 +19,8 @@ workouts (and, only if you turn it on, workout GPS routes), heart rate, resting 
 variability, steps, active energy, exercise minutes, sleep analysis, and body weight. When you pick workouts,
 the app also asks to read heart rate, active energy, and distance, so it can include each workout's totals.
 
+Nutrition requests read access to dietary energy, nutrients, water, and caffeine. You can allow each separately in Health.
+
 The app never writes to Apple Health.
 
 You can change or revoke access at any time in **Settings › Health › Data Access & Devices › Actually Free Health Data**.

@@ -19,6 +19,11 @@
       ],
       "name": "step_count",
       "units": "count"
+    },
+    {
+      "data": [{ "date": "2026-12-14T12:00:00Z", "id": "AFC750FA-0ED1-4FD3-BAC2-72BFB6897681", "qty": 24.5 }],
+      "name": "protein",
+      "units": "g"
     }
   ],
   "schema": "open-health-export/v1",

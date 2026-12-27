@@ -42,9 +42,8 @@ struct ExportView: View {
                     Text(format == .json ? "One JSON file in the same schema the webhooks get." : "One CSV file per data type.")
                 }
                 Section("Data") {
-                    ForEach(HealthType.sorted(model.settings.types)) { t in
-                        Toggle(isOn: Binding(get: { types.contains(t) },
-                                             set: { if $0 { types.insert(t) } else { types.remove(t) } })) {
+                    ForEach(HealthType.choices(in: model.settings.types)) { t in
+                        Toggle(isOn: $types[t]) {
                             Label(t.title, systemImage: t.symbol)
                         }
                     }
