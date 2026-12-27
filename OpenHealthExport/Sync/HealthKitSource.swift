@@ -124,10 +124,22 @@ final class HealthKitSource: HealthDataSource, @unchecked Sendable {
 
     // MARK: Workouts
 
+    static func orderedDistanceTypes(for activity: HKWorkoutActivityType) -> [HKQuantityType] {
+        let preferred: HKQuantityType
+        switch activity {
+        case .downhillSkiing, .snowboarding, .snowSports: preferred = HKQuantityType(.distanceDownhillSnowSports)
+        case .cycling, .handCycling: preferred = HKQuantityType(.distanceCycling)
+        case .swimming: preferred = HKQuantityType(.distanceSwimming)
+        case .wheelchairWalkPace, .wheelchairRunPace: preferred = HKQuantityType(.distanceWheelchair)
+        default: return workoutDistanceTypes
+        }
+        return [preferred] + workoutDistanceTypes.filter { $0 != preferred }
+    }
+
     private func workoutRecord(_ w: HKWorkout, includeRoute: Bool) async -> WorkoutRecord {
         let kcal = w.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
         var meters: Double?
-        for t in Self.workoutDistanceTypes {
+        for t in Self.orderedDistanceTypes(for: w.workoutActivityType) {
             if let m = w.statistics(for: t)?.sumQuantity()?.doubleValue(for: .meter()), m > 0 { meters = m; break }
         }
         let bpm = HKUnit.count().unitDivided(by: .minute())

@@ -1,3 +1,4 @@
+import HealthKit
 import XCTest
 @testable import OpenHealthExport
 
@@ -35,6 +36,12 @@ final class PayloadTests: XCTestCase {
         XCTAssertEqual(w["avgHr"] as? Double, 150)
         XCTAssertEqual(w["id"] as? String, "W1")
         XCTAssertNil(w["route"], "route is omitted unless enabled")
+    }
+
+    func testSkiDistancePrecedesWalking() {
+        let types = HealthKitSource.orderedDistanceTypes(for: .downhillSkiing)
+        XCTAssertEqual(types.prefix(2), [HKQuantityType(.distanceDownhillSnowSports), HKQuantityType(.distanceWalkingRunning)])
+        XCTAssertEqual(HealthKitSource.orderedDistanceTypes(for: .other), HealthKitSource.workoutDistanceTypes)
     }
 
     func testMetricsUseHealthAutoExportNamesAndUnits() throws {
