@@ -134,7 +134,17 @@ Training`, `HIIT`, `Yoga`), `start`, `end`, `durationMin`, `activeKcal`?, `dista
 | `apple_exercise_time` | Exercise minutes | `min` |
 | `weight_body_mass` | Body weight | `kg` |
 
-Metric names match Health Auto Export's, so receivers built for that work too.
+The Nutrition switch covers all 39 dietary types. Each permitted type exports as a separate metric.
+
+| `metrics[].name` | `units` |
+| --- | --- |
+| `dietary_energy` | `kcal` |
+| `protein`, `carbohydrates`, `fiber`, `dietary_sugar`, `total_fat`, `saturated_fat`, `monosaturated_fat`, `polyunsaturated_fat` | `g` |
+| `cholesterol`, `caffeine`, `sodium`, `potassium`, `calcium`, `iron`, `magnesium`, `phosphorus`, `zinc`, `chloride`, `copper`, `manganese`, `thiamin`, `riboflavin`, `niacin`, `pantothenic_acid`, `vitamin_b6`, `vitamin_c`, `vitamin_e` | `mg` |
+| `chromium`, `iodine`, `molybdenum`, `selenium`, `vitamin_a`, `biotin`, `folate`, `vitamin_b12`, `vitamin_d`, `vitamin_k` | `mcg` |
+| `dietary_water` | `mL` |
+
+Metric names follow Health Auto Export conventions.
 
 ### Writing a receiver
 

@@ -85,7 +85,7 @@ struct SyncView: View {
     private var subline: String {
         if model.destinations.isEmpty { return "Add a webhook or folder in Destinations." }
         let n = model.destinations.filter(\.enabled).count
-        return "\(n) destination\(n == 1 ? "" : "s") · \(model.settings.types.count) data types"
+        return "\(n) destination\(n == 1 ? "" : "s") · \(HealthType.choices(in: model.settings.types).count) data types"
     }
 }
 
