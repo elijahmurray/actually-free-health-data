@@ -25,11 +25,15 @@ To run on a device, change `DEVELOPMENT_TEAM` (and the bundle id, if you don't h
 
 ## Where things live
 
-- `Model/`: data types, payload and CSV encoding. Add a Health type in `HealthType.swift`, then map it in
-  `Sync/HealthKitSource.swift`.
+- `Model/`: data types, payload and CSV encoding. Add a Health type as one line in
+  `HealthTypeCatalog.swift`. Never change an existing id: it's on people's phones. After a new Xcode, run
+  `python3 scripts/check_healthkit_types.py` to see what's missing. Types that aren't a number or a category also
+  need a record in `Records.swift` and a mapping in `Sync/HealthKitRecords.swift`.
 - `Sync/SyncEngine.swift`: the anchor loop. It moves an anchor only after a successful delivery, and it's tested.
   Keep it that way.
 - `Sync/Webhook.swift` and `Sync/Retry.swift`: batching, retry and backoff.
+- `Sync/SyncCoordinator.swift` and `Sync/AppSettings.swift`: who may start a sync, and one sync at a time.
+- `Shortcuts/`: the Shortcuts action. Its texts are in `Resources/Shortcuts.xcstrings`.
 - `UI/`: SwiftUI screens. `-demo` launch mode feeds them sample data for screenshots.
 
 ## Pull requests

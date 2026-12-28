@@ -20,6 +20,11 @@ struct ExportPayload: Encodable, Sendable {
         var data: [MetricSample]
     }
 
+    struct CategorySeries: Encodable, Equatable, Sendable {
+        var name: String
+        var data: [CategorySample]
+    }
+
     var schema = ExportPayload.schemaID
     var exportedAt: Date
     var app: AppInfo
@@ -29,6 +34,19 @@ struct ExportPayload: Encodable, Sendable {
     var metrics: [MetricSeries]
     var sleep: [SleepSample]
     var deleted: [DeletedRecord]
+
+    // Added after v1.0. Left out when empty, so receivers that don't know them see the same body as before.
+    var categories: [CategorySeries]?
+    var correlations: [CorrelationRecord]?
+    var ecg: [ECGRecord]?
+    var heartbeatSeries: [HeartbeatSeriesRecord]?
+    var activitySummaries: [ActivitySummaryRecord]?
+    var stateOfMind: [StateOfMindRecord]?
+    var assessments: [AssessmentRecord]?
+    var audiograms: [AudiogramRecord]?
+    var medicationDoses: [MedicationDoseRecord]?
+    var visionPrescriptions: [VisionPrescriptionRecord]?
+    var characteristics: [CharacteristicRecord]?
 
     init(batch records: HealthBatch, exportedAt: Date = Date(), appVersion: String = AppVersion.current,
          batchInfo: BatchInfo? = nil, test: Bool? = nil) {
@@ -43,6 +61,20 @@ struct ExportPayload: Encodable, Sendable {
         }
         self.sleep = records.sleep
         self.deleted = records.deleted
+        self.categories = HealthType.sorted(records.categories.keys).compactMap { type in
+            guard let data = records.categories[type], !data.isEmpty else { return nil }
+            return CategorySeries(name: type.metricName, data: data)
+        }.nonEmpty
+        self.correlations = records.correlations.nonEmpty
+        self.ecg = records.ecg.nonEmpty
+        self.heartbeatSeries = records.heartbeatSeries.nonEmpty
+        self.activitySummaries = records.activitySummaries.nonEmpty
+        self.stateOfMind = records.stateOfMind.nonEmpty
+        self.assessments = records.assessments.nonEmpty
+        self.audiograms = records.audiograms.nonEmpty
+        self.medicationDoses = records.medicationDoses.nonEmpty
+        self.visionPrescriptions = records.visionPrescriptions.nonEmpty
+        self.characteristics = records.characteristics.nonEmpty
     }
 
     /// An empty payload marked `"test": true`. Safe for any receiver: there's nothing in it to store.
@@ -60,6 +92,10 @@ struct ExportPayload: Encodable, Sendable {
         e.outputFormatting = pretty ? [.sortedKeys, .prettyPrinted, .withoutEscapingSlashes] : [.sortedKeys, .withoutEscapingSlashes]
         return e
     }
+}
+
+private extension Array {
+    var nonEmpty: Self? { isEmpty ? nil : self }
 }
 
 enum AppVersion {

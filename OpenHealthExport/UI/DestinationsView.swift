@@ -112,18 +112,14 @@ struct DestinationEditor: View {
                 case .webhook: webhookSection
                 case .files: filesSection
                 }
-                Section {
-                    ForEach(HealthType.sorted(model.settings.types)) { t in
-                        Toggle(isOn: Binding(get: { draft.types.contains(t) },
-                                             set: { if $0 { draft.types.insert(t) } else { draft.types.remove(t) } })) {
-                            Label(t.title, systemImage: t.symbol)
-                        }
-                    }
-                } header: { Text("Send") } footer: {
+                Section {} header: { Text("Send") } footer: {
                     if draft.preset == .agentOffice {
                         Text("Agent Office turns workouts into XP and keeps resting heart rate, steps, active energy and exercise minutes for its trainer. Other types are ignored there, so they're off.")
+                    } else {
+                        Text("Add more data types in About › Data types.")
                     }
                 }
+                TypePicker(offered: HealthType.sorted(model.settings.types), selection: $draft.types)
                 Section {
                     DatePicker("Send history from", selection: $draft.since, in: ...Date(), displayedComponents: .date)
                 } footer: {
@@ -146,7 +142,8 @@ struct DestinationEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
                         model.save(draft)
-                        model.sync(.manual)
+                        // Saving isn't asking for a sync, so "Shortcut only" is respected here.
+                        if model.settings.syncMode.runsAutomatically { model.sync(.manual) }
                         dismiss()
                     }
                     .disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty || draft.types.isEmpty)

@@ -20,8 +20,14 @@ struct FileTarget: DeliveryTarget {
             do {
                 switch format {
                 case .json:
-                    let stamp = Self.stamp(now())
-                    let url = dir.appendingPathComponent("\(type.metricName)-\(stamp).json")
+                    let name = "\(type.metricName)-\(Self.stamp(now()))"
+                    // Two pages can land in the same second; the second one must not replace the first.
+                    var url = dir.appendingPathComponent(name + ".json")
+                    var n = 2
+                    while fm.fileExists(atPath: url.path) {
+                        url = dir.appendingPathComponent("\(name)-\(n).json")
+                        n += 1
+                    }
                     try ExportPayload(batch: records, exportedAt: now()).encoded(pretty: true).write(to: url, options: .atomic)
                 case .csv:
                     for table in CSVExport.tables(for: records) {

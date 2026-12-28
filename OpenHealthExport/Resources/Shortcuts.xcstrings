@@ -1,0 +1,394 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld of %lld data types" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Datenarten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld data types"
+          }
+        }
+      }
+    },
+    "Deleted destination" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschtes Ziel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleted destination"
+          }
+        }
+      }
+    },
+    "Destination" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destination"
+          }
+        }
+      }
+    },
+    "Destinations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziele"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Destinations"
+          }
+        }
+      }
+    },
+    "Everything is up to date. There was no new Health data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles ist aktuell. Es gab keine neuen Gesundheitsdaten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is up to date. There was no new Health data."
+          }
+        }
+      }
+    },
+    "Leave empty to sync all enabled destinations." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer lassen, um alle aktiven Ziele zu synchronisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave empty to sync all enabled destinations."
+          }
+        }
+      }
+    },
+    "No new Health data was found. The iPhone is locked, so newer data may be missing." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine neuen Gesundheitsdaten gefunden. Das iPhone ist gesperrt, neuere Daten können deshalb fehlen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No new Health data was found. The iPhone is locked, so newer data may be missing."
+          }
+        }
+      }
+    },
+    "Open Actually Free Health Data once and finish the setup first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne zuerst einmal Actually Free Health Data und schließe die Einrichtung ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Actually Free Health Data once and finish the setup first."
+          }
+        }
+      }
+    },
+    "Sends new Apple Health data to all your enabled destinations, or only to the ones you pick, and returns how many records were sent. Fails with a message if nothing could be read or a destination didn't accept the data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendet neue Daten aus Apple Health an alle aktiven Ziele oder nur an die ausgewählten und gibt zurück, wie viele Datensätze gesendet wurden. Bricht mit einer Meldung ab, wenn nichts gelesen werden konnte oder ein Ziel die Daten nicht angenommen hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends new Apple Health data to all your enabled destinations, or only to the ones you pick, and returns how many records were sent. Fails with a message if nothing could be read or a destination didn't accept the data."
+          }
+        }
+      }
+    },
+    "Sent %lld records, but there is more. Run the shortcut again to continue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensatz gesendet, es gibt aber noch mehr. Starte den Kurzbefehl erneut, um fortzufahren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensätze gesendet, es gibt aber noch mehr. Starte den Kurzbefehl erneut, um fortzufahren."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld record, but there is more. Run the shortcut again to continue."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld records, but there is more. Run the shortcut again to continue."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sent %lld records." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensatz gesendet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datensätze gesendet."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld record."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sent %lld records."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sync health data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesundheitsdaten synchronisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync health data"
+          }
+        }
+      }
+    },
+    "Sync health data to ${destinations}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesundheitsdaten mit ${destinations} synchronisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync health data to ${destinations}"
+          }
+        }
+      }
+    },
+    "Sync health data to all destinations" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesundheitsdaten mit allen Zielen synchronisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync health data to all destinations"
+          }
+        }
+      }
+    },
+    "Syncing health data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesundheitsdaten werden synchronisiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syncing health data"
+          }
+        }
+      }
+    },
+    "The destinations picked in this shortcut are paused or deleted. Pick others, or turn them on in the app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die in diesem Kurzbefehl ausgewählten Ziele sind pausiert oder gelöscht. Wähle andere aus oder schalte sie in der App ein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The destinations picked in this shortcut are paused or deleted. Pick others, or turn them on in the app."
+          }
+        }
+      }
+    },
+    "The iPhone is locked, so iOS doesn't let apps read Health data. Records sent before that: %lld. Nothing is lost: run the shortcut again after unlocking." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das iPhone ist gesperrt, deshalb lässt iOS keine App Gesundheitsdaten lesen. Vorher gesendete Datensätze: %lld. Es geht nichts verloren: Starte den Kurzbefehl nach dem Entsperren erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iPhone is locked, so iOS doesn't let apps read Health data. Records sent before that: %lld. Nothing is lost: run the shortcut again after unlocking."
+          }
+        }
+      }
+    },
+    "The sync didn't finish in the time iOS allows. Nothing is lost: the rest goes with the next sync." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Sync wurde in der von iOS erlaubten Zeit nicht fertig. Es geht nichts verloren: Der Rest folgt beim nächsten Sync."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sync didn't finish in the time iOS allows. Nothing is lost: the rest goes with the next sync."
+          }
+        }
+      }
+    },
+    "The sync had errors. Records sent: %lld.\n%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Sync gab es Fehler. Gesendete Datensätze: %1$lld.\n%2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sync had errors. Records sent: %1$lld.\n%2$@"
+          }
+        }
+      }
+    },
+    "There is no enabled destination. Add a webhook or a folder in the app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein aktives Ziel. Füge in der App einen Webhook oder einen Ordner hinzu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no enabled destination. Add a webhook or a folder in the app."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

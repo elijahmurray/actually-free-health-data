@@ -79,6 +79,7 @@ struct AboutView: View {
                     Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
                         Label("Health permissions", systemImage: "heart.text.square")
                     }
+                    NavigationLink { DebugLogView() } label: { Label("Debug log", systemImage: "ladybug") }
                 }
 
                 Section {
@@ -102,42 +103,50 @@ struct TypesEditor: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var types: Set<HealthType> = []
-    @State private var includeRoutes = false
+    @State private var extras = AppSettings()
+    @State private var search = ""
+    @State private var addToDestinations = true
+    @State private var saving = false
+
+    private var added: Set<HealthType> { types.subtracting(model.settings.types) }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    ForEach(HealthType.allCases) { t in
-                        TypeToggle(type: t, isOn: Binding(get: { types.contains(t) },
-                                                          set: { if $0 { types.insert(t) } else { types.remove(t) } }))
+                if !added.isEmpty && model.destinations.contains(where: { $0.preset != .agentOffice }) {
+                    Section {
+                        Toggle("Also send \(added.count) new to my destinations", isOn: $addToDestinations)
+                    } footer: {
+                        Text("Otherwise turn them on in each destination. Agent Office is left alone.")
                     }
-                } footer: {
+                }
+                TypePicker(offered: HealthType.available, selection: $types, search: search)
+                ExtrasSection(types: types, settings: $extras)
+                Section {} footer: {
                     Text("Turning a type on asks iOS for permission to read it. To revoke access, use Settings › Health › Data Access & Devices.")
                 }
-                if types.contains(.workouts) {
-                    Section {
-                        Toggle("Include GPS routes", isOn: $includeRoutes)
-                    } footer: { Text("Routes show where you live and run. Off by default.") }
-                }
             }
+            .disabled(saving)
+            .interactiveDismissDisabled(saving)
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search data types")
             .navigationTitle("Data types")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() }.disabled(saving) }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        saving = true
                         Task {
-                            await model.updateTypes(types, includeRoutes: includeRoutes)
+                            await model.updateTypes(types, extras: extras, addToDestinations: addToDestinations)
                             dismiss()
                         }
                     }
-                    .disabled(types.isEmpty)
+                    .disabled(types.isEmpty || saving)
                 }
             }
             .onAppear {
                 types = model.settings.types
-                includeRoutes = model.settings.includeRoutes
+                extras = model.settings
             }
         }
     }

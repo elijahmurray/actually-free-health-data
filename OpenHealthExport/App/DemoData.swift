@@ -15,7 +15,7 @@ enum DemoData {
         let since = Destination.defaultSince(now)
         var office = Destination.agentOffice(available: settings.types)
         office.url = "https://office.example.com/api/health/ingest"
-        var hook = Destination(name: "Home server", kind: .webhook, types: Set(HealthType.allCases), since: since,
+        var hook = Destination(name: "Home server", kind: .webhook, types: settings.types, since: since,
                                url: "https://nas.local:8443/health", batchSize: 500)
         hook.headers = [HTTPHeader(name: "Authorization", value: "Bearer ••••")]
         var files = Destination.files(types: [.workouts, .sleep, .bodyMass])

@@ -52,6 +52,8 @@ targets:
     platform: iOS
     sources:
       - OpenHealthExportTests
+      - path: docs/sample-payload.json   # checked against the real encoder
+        buildPhase: resources
     dependencies:
       - target: OpenHealthExport
     settings:

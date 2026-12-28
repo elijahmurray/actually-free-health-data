@@ -3,8 +3,9 @@ import SwiftUI
 struct OnboardingView: View {
     @EnvironmentObject private var model: AppModel
     @State private var page = 0
-    @State private var types: Set<HealthType> = Set(HealthType.allCases)
-    @State private var includeRoutes = false
+    @State private var types = HealthType.defaultTypes
+    @State private var extras = AppSettings()
+    @State private var search = ""
     @State private var working = false
 
     var body: some View {
@@ -47,31 +48,21 @@ struct OnboardingView: View {
         NavigationStack {
             Form {
                 Section {
-                    ForEach(HealthType.allCases) { type in
-                        TypeToggle(type: type, isOn: binding(type))
-                        if type == .workouts && types.contains(.workouts) {
-                            Toggle(isOn: $includeRoutes) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Include GPS routes")
-                                    Text("Off by default. Routes show where you live and run.")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .padding(.leading, 40)
-                        }
-                    }
-                } header: {
-                    Text("What should we export?")
+                    Text("What should we export?").font(.headline)
                 } footer: {
                     Text("Next, iOS asks you to allow reading exactly these. Workouts also ask for heart rate, active energy and distance so each workout's totals can be read. You can change this any time in About.")
                 }
+                TypePicker(offered: HealthType.available, selection: $types, search: search)
+                ExtrasSection(types: types, settings: $extras)
             }
+            .disabled(working)
             .navigationTitle("Pick your data")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search data types")
             .safeAreaInset(edge: .bottom) {
                 Button {
                     working = true
                     Task {
-                        await model.completeOnboarding(types: types, includeRoutes: includeRoutes)
+                        await model.completeOnboarding(types: types, extras: extras)
                         working = false
                     }
                 } label: {
@@ -91,10 +82,6 @@ struct OnboardingView: View {
         }
     }
 
-    private func binding(_ t: HealthType) -> Binding<Bool> {
-        Binding(get: { types.contains(t) }, set: { on in if on { types.insert(t) } else { types.remove(t) } })
-    }
-
     init() {
         _page = State(initialValue: Launch.args.contains("-picker") ? 1 : 0)
     }
@@ -107,24 +94,6 @@ private struct Point: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: symbol).foregroundStyle(Brand.accent).frame(width: 22)
             Text(text).font(.subheadline)
-        }
-    }
-}
-
-struct TypeToggle: View {
-    var type: HealthType
-    @Binding var isOn: Bool
-    var body: some View {
-        Toggle(isOn: $isOn) {
-            HStack(spacing: 12) {
-                Image(systemName: type.symbol)
-                    .foregroundStyle(Brand.accent)
-                    .frame(width: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(type.title)
-                    Text(type.subtitle).font(.caption).foregroundStyle(.secondary)
-                }
-            }
         }
     }
 }

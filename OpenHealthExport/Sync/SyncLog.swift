@@ -1,15 +1,27 @@
 import Foundation
 
 enum SyncTrigger: String, Codable, Sendable {
-    case appOpened, manual, healthKit, backgroundRefresh, test
+    case appOpened, manual, shortcut, healthKit, backgroundRefresh, test
 
     var title: String {
         switch self {
         case .appOpened: "App opened"
         case .manual: "Sync now"
+        case .shortcut: "Shortcut"
         case .healthKit: "New Health data"
         case .backgroundRefresh: "Background refresh"
         case .test: "Send test"
+        }
+    }
+
+    /// Which trigger the log names when several share one sync: lowest first, people before machines.
+    var priority: Int {
+        switch self {
+        case .manual, .test: 0
+        case .shortcut: 1
+        case .appOpened: 2
+        case .healthKit: 3
+        case .backgroundRefresh: 4
         }
     }
 }
@@ -48,7 +60,7 @@ final class SyncLog: @unchecked Sendable {
     private let lock = NSLock()
     private var state: State
     private let filename: String
-    private let limit = 300
+    static let limit = 300
 
     init(filename: String = "synclog.json", persist: Bool = true) {
         self.filename = filename
@@ -63,7 +75,7 @@ final class SyncLog: @unchecked Sendable {
     func record(_ entry: SyncLogEntry) {
         lock.withLock {
             state.entries.insert(entry, at: 0)
-            if state.entries.count > limit { state.entries.removeLast(state.entries.count - limit) }
+            if state.entries.count > Self.limit { state.entries.removeLast(state.entries.count - Self.limit) }
             var s = state.status[entry.destinationID] ?? DestinationStatus()
             if entry.success { s.lastSuccess = entry.date; s.lastMessage = entry.message }
             else { s.lastFailure = entry.date; s.lastError = entry.message }

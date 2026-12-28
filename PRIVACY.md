@@ -14,9 +14,12 @@ choose. This policy is short because the app collects nothing.
 
 ## What the app reads
 
-With your permission, the app reads the Apple Health data types you pick during setup. These can include
-workouts (and, only if you turn it on, workout GPS routes), heart rate, resting heart rate, heart rate
-variability, steps, active energy, exercise minutes, sleep analysis, and body weight. When you pick workouts,
+With your permission, the app reads the Apple Health data types you pick during setup or later. A new install
+suggests workouts, heart rate, resting heart rate, heart rate variability, steps, active energy, exercise minutes,
+sleep analysis, and body weight. Any other type in [this list](docs/data-types.md) is read only if you turn it on.
+That includes sensitive ones like symptoms, cycle tracking, mental wellbeing, medications and your Health profile,
+as well as workout GPS routes and ECG waveforms. If "Include metadata" is on, the details that other apps saved with
+a sample (a food's name, say) are read and sent too, without hardware serial numbers. When you pick workouts,
 the app also asks to read heart rate, active energy, and distance, so it can include each workout's totals.
 
 The app never writes to Apple Health.
@@ -40,6 +43,9 @@ choose. Nothing is sent anywhere until you add a destination or tap Export.
 
 - Your settings, destinations, and sync log, stored in the app's private storage.
 - Webhook header values (often API tokens), stored in the iOS Keychain on this device only.
+- A debug log, only if you turn it on: when syncs ran, for which data types, and what failed. It has no health values,
+  server addresses or passwords, and it stays on the phone until you share it.
+- A sync reminder, only if you turn it on. The phone schedules it itself; no push server is involved.
 - Sync anchors: HealthKit markers that record what has already been sent, so nothing is sent twice.
 
 Deleting the app deletes all of this.

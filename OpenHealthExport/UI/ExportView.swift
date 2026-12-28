@@ -6,7 +6,8 @@ struct ExportView: View {
     @State private var range: Range = .days30
     @State private var format: Destination.FileFormat = .json
     @State private var types: Set<HealthType> = []
-    @State private var working = false
+    @State private var task: Task<Void, Never>?
+    @State private var written = 0
     @State private var shareItems: ShareItems?
     @State private var error: String?
 
@@ -25,6 +26,8 @@ struct ExportView: View {
         }
     }
 
+    private var working: Bool { model.isExporting }
+
     struct ShareItems: Identifiable { let id = UUID(); var urls: [URL] }
 
     var body: some View {
@@ -41,17 +44,12 @@ struct ExportView: View {
                 } footer: {
                     Text(format == .json ? "One JSON file in the same schema the webhooks get." : "One CSV file per data type.")
                 }
-                Section("Data") {
-                    ForEach(HealthType.sorted(model.settings.types)) { t in
-                        Toggle(isOn: Binding(get: { types.contains(t) },
-                                             set: { if $0 { types.insert(t) } else { types.remove(t) } })) {
-                            Label(t.title, systemImage: t.symbol)
-                        }
-                    }
-                }
+                .disabled(working)
+                TypePicker(offered: HealthType.sorted(model.settings.types), selection: $types)
+                    .disabled(working)
                 Section {
                     Button {
-                        Task { await export() }
+                        task = Task { await export() }
                     } label: {
                         HStack {
                             Label("Export now", systemImage: "square.and.arrow.up")
@@ -60,51 +58,42 @@ struct ExportView: View {
                         }
                     }
                     .disabled(working || types.isEmpty)
+                    if working {
+                        Text("\(written.formatted()) records written. Keep the app open. The screen stays on.").font(.caption).foregroundStyle(.secondary)
+                        Button("Cancel", role: .cancel) { task?.cancel() }
+                    }
                     if let error { Text(error).font(.caption).foregroundStyle(.red) }
                 } footer: {
-                    Text("Opens the share sheet: AirDrop, Save to Files, Mail, anything. Big ranges of heart rate can take a moment.")
+                    Text("Opens the share sheet: AirDrop, Save to Files, Mail, anything. A long history can take a while.")
                 }
             }
             .navigationTitle("Export")
             .onAppear { if types.isEmpty { types = model.settings.types } }
+            .onChange(of: model.settings.types) { _, new in types = new }
             .sheet(item: $shareItems) { items in ShareSheet(items: items.urls) }
         }
     }
 
     private func export() async {
-        working = true
+        model.isExporting = true
+        written = 0
         error = nil
-        defer { working = false }
+        defer { model.isExporting = false }
+        let options = model.settings.fetchOptions
+        let export = ManualExport(source: HealthKitSession(options: options), format: format, includeRoutes: options.includeRoutes)
         do {
-            var batch = HealthBatch()
-            let start = range.start(), end = Date()
-            for t in HealthType.sorted(types) {
-                batch.append(try await HealthKitSource.shared.fetchAll(t, from: start, to: end,
-                                                                       includeRoutes: model.settings.includeRoutes))
+            let out = try await export.run(types: types, from: range.start(), to: Date()) { n in
+                Task { @MainActor in written = n }
             }
-            shareItems = ShareItems(urls: try ManualExport.write(batch, format: format))
+            if !out.unreadable.isEmpty {
+                error = "Couldn't be read and left out: " + out.unreadable.map(\.title).joined(separator: ", ")
+            }
+            if out.records == 0 { error = error ?? "Nothing to export in this range." } else { shareItems = ShareItems(urls: out.files) }
         } catch {
-            self.error = HealthErrors.describe(error)
-        }
-    }
-}
-
-enum ManualExport {
-    static func write(_ batch: HealthBatch, format: Destination.FileFormat, now: Date = Date()) throws -> [URL] {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("export-\(FileTarget.stamp(now))", isDirectory: true)
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        switch format {
-        case .json:
-            let url = dir.appendingPathComponent("health-export-\(FileTarget.stamp(now)).json")
-            try ExportPayload(batch: batch, exportedAt: now).encoded(pretty: true).write(to: url)
-            return [url]
-        case .csv:
-            let tables = CSVExport.tables(for: batch)
-            return try tables.map { t in
-                let url = dir.appendingPathComponent(t.filename)
-                try Data(t.text.utf8).write(to: url)
-                return url
-            }
+            if Task.isCancelled { return }
+            self.error = HealthErrors.isLocked(error)
+                ? "The phone was locked, so Health data couldn't be read. Export again and keep the app open."
+                : HealthErrors.describe(error)
         }
     }
 }

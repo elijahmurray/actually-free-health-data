@@ -29,8 +29,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         guard !Launch.isRunningTests, !Launch.isDemo else { return true }
         // Both must be set up before launch finishes, so iOS can hand us background work.
+        DebugLog.shared.writeLaunch()
+        DebugLog.shared.watchAppState()
         SyncCoordinator.registerBackgroundTask()
         SyncCoordinator.startObservers()
+        NotificationCenter.default.addObserver(forName: SyncCoordinator.didFinish, object: nil, queue: nil) { _ in SyncReminder.update() }
         return true
     }
 }

@@ -63,6 +63,16 @@ final class SyncEngineTests: XCTestCase {
         XCTAssertEqual(target.calls, 2, "no empty posts")
     }
 
+    func testCountsAddUpOverManyPages() async {
+        let source = FakeSource()
+        source.add(.heartRate, (1...5).map { "h\($0)" }); source.add(.steps, ["s1"])
+        source.deletions[.steps] = [(afterIndex: 0, id: "old")]
+        let engine = SyncEngine(source: source, anchors: MemoryAnchorStore())
+        let r = await engine.sync(destination: dest, types: Set(HealthType.allCases), target: RecordingTarget(pageSize: 2), includeRoutes: false)
+        XCTAssertEqual(r.sent.recordCount, 7)
+        XCTAssertEqual(r.sent.summary, "5 heart rate, 1 steps, 1 deleted")
+    }
+
     func testOnlyNewDataAfterAnchor() async {
         let source = FakeSource(); source.add(.heartRate, ["a", "b"])
         let engine = SyncEngine(source: source, anchors: MemoryAnchorStore())

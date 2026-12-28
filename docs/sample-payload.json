@@ -1,29 +1,322 @@
 {
-  "app": { "name": "Actually Free Health Data", "version": "1.0.0 (1)" },
-  "batch": { "count": 1, "index": 1 },
+  "activitySummaries": [
+    {
+      "activeKcal": 612.4,
+      "activeKcalGoal": 600,
+      "date": "2026-12-13",
+      "exerciseMin": 48,
+      "exerciseMinGoal": 30,
+      "id": "activity_summary-2026-12-13",
+      "moveMin": 0,
+      "moveMinGoal": 0,
+      "standHours": 12,
+      "standHoursGoal": 12
+    }
+  ],
+  "app": {
+    "name": "Actually Free Health Data",
+    "version": "1.0.0 (1)"
+  },
+  "assessments": [
+    {
+      "answers": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "date": "2026-12-14T20:05:00Z",
+      "id": "A1B2C3D4-0000-4000-8000-00000000000E",
+      "risk": "noneToMinimal",
+      "score": 3,
+      "source": "Health",
+      "type": "gad7"
+    }
+  ],
+  "audiograms": [
+    {
+      "end": "2026-12-14T18:05:00Z",
+      "id": "A1B2C3D4-0000-4000-8000-00000000000F",
+      "points": [
+        {
+          "hz": 1000,
+          "leftDb": 10,
+          "rightDb": 15
+        }
+      ],
+      "source": "AirPods Pro",
+      "start": "2026-12-14T18:00:00Z"
+    }
+  ],
+  "batch": {
+    "count": 1,
+    "index": 1
+  },
+  "categories": [
+    {
+      "data": [
+        {
+          "end": "2026-12-14T02:10:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000009",
+          "metadata": {
+            "HKHeartRateEventThreshold": "40 count/min"
+          },
+          "rawValue": 0,
+          "source": "Apple Watch",
+          "start": "2026-12-14T02:00:00Z",
+          "value": "event"
+        }
+      ],
+      "name": "low_heart_rate_event"
+    }
+  ],
+  "characteristics": [
+    {
+      "id": "blood_type",
+      "name": "blood_type",
+      "value": "O+"
+    }
+  ],
+  "correlations": [
+    {
+      "end": "2026-12-14T07:30:00Z",
+      "id": "A1B2C3D4-0000-4000-8000-00000000000A",
+      "samples": [
+        {
+          "id": "A1B2C3D4-0000-4000-8000-000000000005",
+          "type": "blood_pressure_diastolic"
+        },
+        {
+          "id": "A1B2C3D4-0000-4000-8000-000000000004",
+          "type": "blood_pressure_systolic"
+        }
+      ],
+      "source": "Blood pressure cuff",
+      "start": "2026-12-14T07:30:00Z",
+      "type": "blood_pressure"
+    }
+  ],
   "deleted": [
-    { "id": "0C6B1D0E-2F5A-4E7B-9A51-3D3E8F9B6A11", "type": "heart_rate" }
+    {
+      "id": "0C6B1D0E-2F5A-4E7B-9A51-3D3E8F9B6A11",
+      "type": "heart_rate"
+    }
+  ],
+  "ecg": [
+    {
+      "avgHr": 61,
+      "classification": "sinusRhythm",
+      "end": "2026-12-14T08:00:30Z",
+      "id": "A1B2C3D4-0000-4000-8000-00000000000B",
+      "microvolts": [
+        -12.1,
+        -10.4,
+        -7.9
+      ],
+      "samplingHz": 512,
+      "source": "ECG",
+      "start": "2026-12-14T08:00:00Z",
+      "symptoms": "none",
+      "voltageCount": 15360
+    }
   ],
   "exportedAt": "2026-12-14T15:02:11Z",
+  "heartbeatSeries": [
+    {
+      "beats": [
+        0.42,
+        1.38,
+        3.31
+      ],
+      "end": "2026-12-14T05:01:00Z",
+      "gapsBefore": [
+        2
+      ],
+      "id": "A1B2C3D4-0000-4000-8000-00000000000C",
+      "source": "Apple Watch",
+      "start": "2026-12-14T05:00:00Z"
+    }
+  ],
+  "medicationDoses": [
+    {
+      "dose": 1,
+      "end": "2026-12-14T08:00:00Z",
+      "id": "A1B2C3D4-0000-4000-8000-000000000010",
+      "medication": "Example 200 mg tablet",
+      "schedule": "scheduled",
+      "scheduledDate": "2026-12-14T08:00:00Z",
+      "scheduledDose": 1,
+      "source": "Health",
+      "start": "2026-12-14T08:00:00Z",
+      "status": "taken",
+      "units": "count"
+    }
+  ],
   "metrics": [
     {
       "data": [
-        { "date": "2026-12-14T14:58:03Z", "id": "5E3B7F42-7A1C-4D0B-8E8F-2C1B0A9D7E61", "qty": 62, "source": "Apple Watch" }
+        {
+          "date": "2026-12-14T14:58:03Z",
+          "id": "5E3B7F42-7A1C-4D0B-8E8F-2C1B0A9D7E61",
+          "qty": 62,
+          "source": "Apple Watch"
+        }
       ],
       "name": "heart_rate",
       "units": "count/min"
     },
     {
       "data": [
-        { "date": "2026-12-14T07:00:00Z", "end": "2026-12-14T07:10:00Z", "id": "A1B2C3D4-0000-4000-8000-000000000001", "qty": 1204, "source": "iPhone" }
+        {
+          "date": "2026-12-14T07:00:00Z",
+          "end": "2026-12-14T07:10:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000001",
+          "qty": 1204,
+          "source": "iPhone"
+        }
       ],
       "name": "step_count",
       "units": "count"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T05:00:00Z",
+          "end": "2026-12-14T05:01:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000002",
+          "qty": 63.2,
+          "source": "Apple Watch"
+        }
+      ],
+      "name": "heart_rate_variability",
+      "units": "ms"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T05:00:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000003",
+          "qty": 79.5,
+          "source": "Sleep band"
+        }
+      ],
+      "name": "heart_rate_variability_rmssd",
+      "units": "ms"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T07:30:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000004",
+          "qty": 121,
+          "source": "Blood pressure cuff"
+        }
+      ],
+      "name": "blood_pressure_systolic",
+      "units": "mmHg"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T07:30:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000005",
+          "qty": 78,
+          "source": "Blood pressure cuff"
+        }
+      ],
+      "name": "blood_pressure_diastolic",
+      "units": "mmHg"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T12:00:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000006",
+          "metadata": {
+            "ExampleFoodLogId": "meal-1",
+            "HKFoodType": "Oats"
+          },
+          "qty": 389,
+          "source": "Food app"
+        }
+      ],
+      "name": "dietary_energy",
+      "units": "kcal"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T12:00:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000007",
+          "metadata": {
+            "ExampleFoodLogId": "meal-1",
+            "HKFoodType": "Oats"
+          },
+          "qty": 16.9,
+          "source": "Food app"
+        }
+      ],
+      "name": "protein",
+      "units": "g"
+    },
+    {
+      "data": [
+        {
+          "date": "2026-12-14T03:10:00Z",
+          "id": "A1B2C3D4-0000-4000-8000-000000000008",
+          "qty": 97,
+          "source": "Apple Watch"
+        }
+      ],
+      "name": "blood_oxygen_saturation",
+      "units": "%"
     }
   ],
   "schema": "open-health-export/v1",
   "sleep": [
-    { "end": "2026-12-14T06:45:00Z", "id": "B7C8D9E0-1111-4222-8333-444455556666", "source": "Apple Watch", "stage": "deep", "start": "2026-12-14T06:10:00Z" }
+    {
+      "end": "2026-12-14T06:45:00Z",
+      "id": "B7C8D9E0-1111-4222-8333-444455556666",
+      "source": "Apple Watch",
+      "stage": "deep",
+      "start": "2026-12-14T06:10:00Z"
+    }
+  ],
+  "stateOfMind": [
+    {
+      "associations": [
+        "family"
+      ],
+      "date": "2026-12-14T20:00:00Z",
+      "id": "A1B2C3D4-0000-4000-8000-00000000000D",
+      "kind": "daily_mood",
+      "labels": [
+        "calm",
+        "content"
+      ],
+      "source": "Health",
+      "valence": 0.4,
+      "valenceClassification": "slightly_pleasant"
+    }
+  ],
+  "visionPrescriptions": [
+    {
+      "id": "A1B2C3D4-0000-4000-8000-000000000011",
+      "issued": "2026-12-14T09:00:00Z",
+      "left": {
+        "sphere": -1
+      },
+      "right": {
+        "axisDeg": 90,
+        "cylinder": -0.5,
+        "sphere": -1.25
+      },
+      "source": "Health",
+      "type": "glasses"
+    }
   ],
   "workouts": [
     {
@@ -36,7 +329,108 @@
       "maxHr": 176,
       "source": "Apple Watch",
       "start": "2026-12-14T14:00:00Z",
-      "type": "Running"
+      "type": "Running",
+      "stats": [
+        {
+          "name": "heart_rate",
+          "units": "count/min",
+          "avg": 151.2,
+          "min": 98,
+          "max": 176
+        },
+        {
+          "name": "step_count",
+          "units": "count",
+          "sum": 7310
+        }
+      ],
+      "zones": [
+        {
+          "name": "heart_rate",
+          "units": "count/min",
+          "setBy": "system",
+          "zones": [
+            {
+              "max": 130,
+              "durationMin": 4.2
+            },
+            {
+              "min": 130,
+              "max": 150,
+              "durationMin": 13.1
+            },
+            {
+              "min": 150,
+              "durationMin": 28.2
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "type": "segment",
+          "start": "2026-12-14T14:00:00Z",
+          "end": "2026-12-14T14:05:41Z"
+        },
+        {
+          "type": "pause",
+          "start": "2026-12-14T14:21:10Z"
+        },
+        {
+          "type": "resume",
+          "start": "2026-12-14T14:22:02Z"
+        }
+      ],
+      "activities": [
+        {
+          "id": "1C2D3E4F-5A6B-4C7D-8E9F-0A1B2C3D4E5F",
+          "type": "Running",
+          "start": "2026-12-14T14:00:00Z",
+          "end": "2026-12-14T14:20:00Z",
+          "durationMin": 20,
+          "stats": [
+            {
+              "name": "heart_rate",
+              "units": "count/min",
+              "avg": 151.2,
+              "min": 98,
+              "max": 176
+            }
+          ],
+          "zones": [
+            {
+              "name": "heart_rate",
+              "units": "count/min",
+              "setBy": "system",
+              "zones": [
+                {
+                  "max": 130,
+                  "durationMin": 4.2
+                },
+                {
+                  "min": 130,
+                  "max": 150,
+                  "durationMin": 13.1
+                },
+                {
+                  "min": 150,
+                  "durationMin": 28.2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "route": [
+        {
+          "t": "2026-12-14T14:00:01Z",
+          "lat": 37.774929,
+          "lon": -122.419416,
+          "alt": 16.2,
+          "speed": 2.94,
+          "acc": 4.1
+        }
+      ]
     }
   ]
 }

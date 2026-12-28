@@ -39,6 +39,41 @@ struct Destination: Codable, Equatable, Identifiable, Sendable {
         case id, name, kind, enabled, types, since, url, batchSize, preset, format, folderBookmark, folderName
     }
 
+    init(id: UUID = UUID(), name: String, kind: Kind, enabled: Bool = true, types: Set<HealthType>, since: Date, url: String = "",
+         batchSize: Int = 500, preset: Preset? = nil, headers: [HTTPHeader] = [], format: FileFormat = .json,
+         folderBookmark: Data? = nil, folderName: String? = nil) {
+        self.id = id
+        self.name = name
+        self.kind = kind
+        self.enabled = enabled
+        self.types = types
+        self.since = since
+        self.url = url
+        self.batchSize = batchSize
+        self.preset = preset
+        self.headers = headers
+        self.format = format
+        self.folderBookmark = folderBookmark
+        self.folderName = folderName
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        kind = try c.decode(Kind.self, forKey: .kind)
+        enabled = try c.decode(Bool.self, forKey: .enabled)
+        // Skip types this version doesn't know instead of losing every destination.
+        types = HealthType.lossySet(try c.decode([String].self, forKey: .types))
+        since = try c.decode(Date.self, forKey: .since)
+        url = try c.decode(String.self, forKey: .url)
+        batchSize = try c.decode(Int.self, forKey: .batchSize)
+        preset = try c.decodeIfPresent(Preset.self, forKey: .preset)
+        format = try c.decode(FileFormat.self, forKey: .format)
+        folderBookmark = try c.decodeIfPresent(Data.self, forKey: .folderBookmark)
+        folderName = try c.decodeIfPresent(String.self, forKey: .folderName)
+    }
+
     var symbol: String {
         switch kind {
         case .webhook: preset == .agentOffice ? "building.2.fill" : "paperplane.fill"
