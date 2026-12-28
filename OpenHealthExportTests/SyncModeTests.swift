@@ -278,11 +278,6 @@ final class SyncModeTests: XCTestCase {
     }
 
     func testShortcutReplies() throws {
-        func text(_ r: LocalizedStringResource, _ language: String = "en") -> String {
-            var r = r
-            r.locale = Locale(identifier: language)
-            return String(localized: r)
-        }
         let statuses: [(SyncOutcome.Status, ShortcutError)] = [
             (.notOnboarded, .notSetUp), (.noDestinations, .noDestinations), (.cancelled, .outOfTime),
         ]
@@ -294,21 +289,18 @@ final class SyncModeTests: XCTestCase {
         }
         XCTAssertThrowsError(try ShortcutReply(outcome { $0.error = "HTTP 503" }, phoneUnlocked: true)) {
             XCTAssertEqual($0 as? ShortcutError, .failed(details: "Server: HTTP 503", sent: 0))
-            XCTAssertEqual(text(($0 as! ShortcutError).message), "The sync had errors. Records sent: 0.\nServer: HTTP 503")
+            XCTAssertEqual(($0 as! ShortcutError).message, "The sync had errors. Records sent: 0.\nServer: HTTP 503")
         }
         let percent = ShortcutError.failed(details: "100% %@ %d", sent: 0)
-        XCTAssertEqual(String(localized: percent.localizedStringResource), String(localized: percent.message), "already translated text isn't a format")
+        XCTAssertEqual(String(localized: percent.localizedStringResource), percent.message, "the text isn't a format")
         let two = try ShortcutReply(outcome { $0.sent.deleted = 2 }, phoneUnlocked: true)
         XCTAssertEqual(two.records, 2)
-        XCTAssertEqual(text(two.message), "Sent 2 records.")
-        XCTAssertEqual(text(two.message, "de"), "2 Datensätze gesendet.")
+        XCTAssertEqual(two.message, "Sent 2 records.")
         let one = try ShortcutReply(outcome { $0.sent.deleted = 1 }, phoneUnlocked: true)
-        XCTAssertEqual(text(one.message), "Sent 1 record.")
-        XCTAssertEqual(text(one.message, "de"), "1 Datensatz gesendet.")
+        XCTAssertEqual(one.message, "Sent 1 record.")
         let more = try ShortcutReply(outcome { $0.incomplete = true }, phoneUnlocked: true)
-        XCTAssertTrue(text(more.message).contains("Run the shortcut again"))
-        XCTAssertTrue(text(try ShortcutReply(outcome { _ in }, phoneUnlocked: true).message).contains("up to date"))
-        XCTAssertTrue(text(try ShortcutReply(outcome { _ in }, phoneUnlocked: false).message).contains("locked"), "never claims to be up to date")
-        XCTAssertEqual(text(SyncHealthDataIntent.title, "de"), "Gesundheitsdaten synchronisieren")
+        XCTAssertTrue(more.message.contains("Run the shortcut again"))
+        XCTAssertTrue(try ShortcutReply(outcome { _ in }, phoneUnlocked: true).message.contains("up to date"))
+        XCTAssertTrue(try ShortcutReply(outcome { _ in }, phoneUnlocked: false).message.contains("locked"), "never claims to be up to date")
     }
 }

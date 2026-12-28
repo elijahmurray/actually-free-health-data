@@ -85,7 +85,7 @@ phone until you do, and is capped at about 2 MB. The Sync tab always shows the l
 
 ### Shortcuts
 
-The action is called **Sync health data** (German: **Gesundheitsdaten synchronisieren**). It runs without opening the
+The action is called **Sync health data**. It runs without opening the
 app, returns the number of records sent, and fails with a message you can read if something went wrong. To run it by
 itself, make an automation in the Shortcuts app and turn off asking before running.
 

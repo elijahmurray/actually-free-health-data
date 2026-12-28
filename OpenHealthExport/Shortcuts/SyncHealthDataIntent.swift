@@ -2,11 +2,11 @@ import AppIntents
 import UIKit
 
 /// The "Sync health data" action in the Shortcuts app. Runs without opening the app, so it works in personal
-/// automations. Texts are in Shortcuts.xcstrings (English and German).
+/// automations.
 struct SyncHealthDataIntent: ProgressReportingIntent {
-    static let title = LocalizedStringResource("Sync health data", table: "Shortcuts")
+    static let title: LocalizedStringResource = "Sync health data"
     static let description = IntentDescription(
-        LocalizedStringResource("Sends new Apple Health data to all your enabled destinations, or only to the ones you pick, and returns how many records were sent. Fails with a message if nothing could be read or a destination didn't accept the data.", table: "Shortcuts"))
+        "Sends new Apple Health data to all your enabled destinations, or only to the ones you pick, and returns how many records were sent. Fails with a message if nothing could be read or a destination didn't accept the data.")
     static let openAppWhenRun = false
     /// Runs on a locked phone too, so an automation gets our explanation instead of silently waiting for Face ID.
     static let authenticationPolicy = IntentAuthenticationPolicy.alwaysAllowed
@@ -15,15 +15,15 @@ struct SyncHealthDataIntent: ProgressReportingIntent {
     static let softLimit: TimeInterval = 18
     static let hardLimit: TimeInterval = 25
 
-    @Parameter(title: LocalizedStringResource("Destinations", table: "Shortcuts"),
-               description: LocalizedStringResource("Leave empty to sync all enabled destinations.", table: "Shortcuts"))
+    @Parameter(title: "Destinations",
+               description: "Leave empty to sync all enabled destinations.")
     var destinations: [DestinationEntity]?
 
     static var parameterSummary: some ParameterSummary {
         When(\.$destinations, .hasAnyValue) {
-            Summary("Sync health data to \(\.$destinations)", table: "Shortcuts")
+            Summary("Sync health data to \(\.$destinations)")
         } otherwise: {
-            Summary("Sync health data to all destinations", table: "Shortcuts") { \.$destinations }
+            Summary("Sync health data to all destinations") { \.$destinations }
         }
     }
 
@@ -35,7 +35,7 @@ struct SyncHealthDataIntent: ProgressReportingIntent {
         let only = destinations.flatMap { $0.isEmpty ? nil : Set($0.map(\.id)) }
         let types = DestinationStore.load().filter { $0.enabled && only?.contains($0.id) != false }
             .reduce(0) { $0 + $1.types.intersection(settings.types).count }
-        progress.localizedDescription = String(localized: "Syncing health data", table: "Shortcuts")
+        progress.localizedDescription = "Syncing health data"
         let counter = ShortcutProgress(progress, types: types)
         let outcome = await run(only) { counter.report($0) }
         if outcome.status == .ran {
@@ -48,7 +48,7 @@ struct SyncHealthDataIntent: ProgressReportingIntent {
         let unlocked = await MainActor.run { UIApplication.shared.isProtectedDataAvailable }
         log.write("shortcut: \(outcome.status), \(outcome.recordCount) records, failed destinations \(outcome.failures.count), locked \(outcome.locked), incomplete \(outcome.incomplete), phone \(unlocked ? "unlocked" : "locked")")
         let reply = try ShortcutReply(outcome, phoneUnlocked: unlocked, picked: only != nil)
-        return .result(value: reply.records, dialog: IntentDialog("\(String(localized: reply.message))"))
+        return .result(value: reply.records, dialog: IntentDialog("\(reply.message)"))
     }
 
     private func run(_ only: Set<UUID>?, onProgress: @escaping @Sendable (SyncProgress) -> Void) async -> SyncOutcome {
@@ -94,7 +94,7 @@ extension SyncHealthDataIntent: LongRunningIntent, CancellableIntent {}
 
 /// A destination as the Shortcuts app shows it: only its name.
 struct DestinationEntity: AppEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("Destination", table: "Shortcuts"))
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Destination")
     static let defaultQuery = DestinationQuery()
 
     var id: UUID
@@ -107,7 +107,7 @@ struct DestinationQuery: EntityQuery {
         let all = DestinationStore.load()
         // Keep deleted ones. If they just vanished, the choice would become empty, and empty means "all".
         return identifiers.map { id in
-            DestinationEntity(id: id, name: all.first { $0.id == id }?.name ?? String(localized: "Deleted destination", table: "Shortcuts"))
+            DestinationEntity(id: id, name: all.first { $0.id == id }?.name ?? "Deleted destination")
         }
     }
 
@@ -120,7 +120,7 @@ struct HealthDataShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: SyncHealthDataIntent(),
                     phrases: ["Sync health data with \(.applicationName)", "Sync \(.applicationName)"],
-                    shortTitle: LocalizedStringResource("Sync health data", table: "Shortcuts"),
+                    shortTitle: "Sync health data",
                     systemImageName: "arrow.triangle.2.circlepath")
     }
 }
@@ -128,7 +128,7 @@ struct HealthDataShortcuts: AppShortcutsProvider {
 /// What the action says about a sync. Throws `ShortcutError` for everything that shouldn't look like a success.
 struct ShortcutReply {
     var records: Int
-    var message: LocalizedStringResource
+    var message: String
 
     init(_ outcome: SyncOutcome, phoneUnlocked: Bool, picked: Bool = false) throws {
         switch outcome.status {
@@ -144,14 +144,15 @@ struct ShortcutReply {
             let details = outcome.failures.map { "\($0.name): \($0.result.error ?? "")" }.joined(separator: "\n")
             throw ShortcutError.failed(details: details, sent: records)
         }
+        let noun = records == 1 ? "record" : "records"
         if outcome.incomplete {
-            message = LocalizedStringResource("Sent \(records) records, but there is more. Run the shortcut again to continue.", table: "Shortcuts")
+            message = "Sent \(records) \(noun), but there is more. Run the shortcut again to continue."
         } else if records > 0 {
-            message = LocalizedStringResource("Sent \(records) records.", table: "Shortcuts")
+            message = "Sent \(records) \(noun)."
         } else if phoneUnlocked {
-            message = LocalizedStringResource("Everything is up to date. There was no new Health data.", table: "Shortcuts")
+            message = "Everything is up to date. There was no new Health data."
         } else {
-            message = LocalizedStringResource("No new Health data was found. The iPhone is locked, so newer data may be missing.", table: "Shortcuts")
+            message = "No new Health data was found. The iPhone is locked, so newer data may be missing."
         }
     }
 }
@@ -191,7 +192,7 @@ final class ShortcutProgress: @unchecked Sendable {
 
     /// Counts the type being read, not the finished ones: "210 of 210" while the last one runs.
     private func show(_ n: Int64) {
-        progress.localizedAdditionalDescription = String(localized: "\(n) of \(progress.totalUnitCount) data types", table: "Shortcuts")
+        progress.localizedAdditionalDescription = "\(n) of \(progress.totalUnitCount) data types"
     }
 
     func finish() {
@@ -212,24 +213,22 @@ enum ShortcutError: Error, Equatable, CustomLocalizedStringResourceConvertible {
     case locked(sent: Int)
     case failed(details: String, sent: Int)
 
-    /// Translated here, in the app. iOS turns a resource into text outside the app and can end up with English on
-    /// a German phone. The same goes for the dialog in `perform()`.
-    var localizedStringResource: LocalizedStringResource { "\(String(localized: message))" }
+    var localizedStringResource: LocalizedStringResource { "\(message)" }
 
-    var message: LocalizedStringResource {
+    var message: String {
         switch self {
         case .notSetUp:
-            LocalizedStringResource("Open Actually Free Health Data once and finish the setup first.", table: "Shortcuts")
+            "Open Actually Free Health Data once and finish the setup first."
         case .noDestinations:
-            LocalizedStringResource("There is no enabled destination. Add a webhook or a folder in the app.", table: "Shortcuts")
+            "There is no enabled destination. Add a webhook or a folder in the app."
         case .pickedUnavailable:
-            LocalizedStringResource("The destinations picked in this shortcut are paused or deleted. Pick others, or turn them on in the app.", table: "Shortcuts")
+            "The destinations picked in this shortcut are paused or deleted. Pick others, or turn them on in the app."
         case .outOfTime:
-            LocalizedStringResource("The sync didn't finish in the time iOS allows. Nothing is lost: the rest goes with the next sync.", table: "Shortcuts")
+            "The sync didn't finish in the time iOS allows. Nothing is lost: the rest goes with the next sync."
         case let .locked(sent):
-            LocalizedStringResource("The iPhone is locked, so iOS doesn't let apps read Health data. Records sent before that: \(sent). Nothing is lost: run the shortcut again after unlocking.", table: "Shortcuts")
+            "The iPhone is locked, so iOS doesn't let apps read Health data. Records sent before that: \(sent). Nothing is lost: run the shortcut again after unlocking."
         case let .failed(details, sent):
-            LocalizedStringResource("The sync had errors. Records sent: \(sent).\n\(details)", table: "Shortcuts")
+            "The sync had errors. Records sent: \(sent).\n\(details)"
         }
     }
 }

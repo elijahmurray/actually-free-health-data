@@ -25,12 +25,10 @@
 		4C960522AE7146EEE9515CDB /* Retry.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA0E3E17747B7045E2427C9 /* Retry.swift */; };
 		59655288F974F09216582E12 /* ManualExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FDFF8D2BCDA2528F9D65A1B /* ManualExport.swift */; };
 		596688EE3F290A02609D353D /* Records.swift in Sources */ = {isa = PBXBuildFile; fileRef = 863F835BD9757370433DE2CA /* Records.swift */; };
-		5974C466480416D3D4892BF7 /* Shortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DD3B59A25838BAD7F92600F7 /* Shortcuts.xcstrings */; };
 		5A7DAE6F9BB69037B8302650 /* HealthKitRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C51988D1B67BD3D08379F9A /* HealthKitRecords.swift */; };
 		5AD1E8275001573EF81BFC2B /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44FD144B4FE6A75510E247F /* OnboardingView.swift */; };
 		626EA96923E528C341BE573E /* DebugLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F56E1468B98A1E467E884E /* DebugLogTests.swift */; };
 		635526844821AC9AFD82BEF1 /* Webhook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C592D276FF32F018170DFD6 /* Webhook.swift */; };
-		6C27BBB0FD78D5369F0F0D45 /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A2FE8C61E97A1E83C3C8A50D /* AppShortcuts.xcstrings */; };
 		725F6E9B1B532A5EBC7E5F2D /* DebugLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = C529F230AF1AF90B6C95675A /* DebugLog.swift */; };
 		77D6AD96CBC4D0BFCA12134E /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0764ECB8BDD7B37EF7738778 /* AppModel.swift */; };
 		80AA746B42E4CCD3CEFFC192 /* ManualExportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3B1F0081814F9D5EAD29342 /* ManualExportTests.swift */; };
@@ -97,7 +95,6 @@
 		863F835BD9757370433DE2CA /* Records.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Records.swift; sourceTree = "<group>"; };
 		A17AD52159B0CF2A467B2F3F /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A24AEFD4F5BB2714B13CEA94 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
-		A2FE8C61E97A1E83C3C8A50D /* AppShortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = AppShortcuts.xcstrings; sourceTree = "<group>"; };
 		A44FD144B4FE6A75510E247F /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A770062B93526E6D58983A89 /* HealthType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthType.swift; sourceTree = "<group>"; };
 		A9719512E174D7EBC39AC424 /* OpenHealthExportTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OpenHealthExportTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -113,7 +110,6 @@
 		D49D39D1DF70F4DE509C3739 /* PayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PayloadTests.swift; sourceTree = "<group>"; };
 		D61F162658CB6D72B372E613 /* CSVEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVEncoder.swift; sourceTree = "<group>"; };
 		DC771E3A85A953ED33240C67 /* OpenHealthExport.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OpenHealthExport.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		DD3B59A25838BAD7F92600F7 /* Shortcuts.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Shortcuts.xcstrings; sourceTree = "<group>"; };
 		DF4372844B2BB8640CEBFC56 /* RetryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetryTests.swift; sourceTree = "<group>"; };
 		DFED753FC8B3BC661F5C0AD4 /* DebugLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogView.swift; sourceTree = "<group>"; };
 		E304E2C5F9CEBB9162DB9854 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
@@ -251,12 +247,10 @@
 		C5571EC0AA1E3A0F13529CF6 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				A2FE8C61E97A1E83C3C8A50D /* AppShortcuts.xcstrings */,
 				47EC5543BB6C49C860C33B5F /* Assets.xcassets */,
 				0AEDFF5EE152F7A0BF2E3317 /* Info.plist */,
 				C955F9423BC6EE46E964448E /* OpenHealthExport.entitlements */,
 				F6136C0B5564ABA44D56E3EF /* PrivacyInfo.xcprivacy */,
-				DD3B59A25838BAD7F92600F7 /* Shortcuts.xcstrings */,
 				B29E7BA7DEE37DCC5F1877EE /* TipJar.storekit */,
 			);
 			path = Resources;
@@ -346,7 +340,6 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				de,
 				en,
 			);
 			mainGroup = 523E68DD472F32A6BB7E0A54;
@@ -375,10 +368,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6C27BBB0FD78D5369F0F0D45 /* AppShortcuts.xcstrings in Resources */,
 				C7D42EE86E46252C20F5B650 /* Assets.xcassets in Resources */,
 				09466B2D8A53A17FA9237897 /* PrivacyInfo.xcprivacy in Resources */,
-				5974C466480416D3D4892BF7 /* Shortcuts.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

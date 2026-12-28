@@ -33,7 +33,7 @@ To run on a device, change `DEVELOPMENT_TEAM` (and the bundle id, if you don't h
   Keep it that way.
 - `Sync/Webhook.swift` and `Sync/Retry.swift`: batching, retry and backoff.
 - `Sync/SyncCoordinator.swift` and `Sync/AppSettings.swift`: who may start a sync, and one sync at a time.
-- `Shortcuts/`: the Shortcuts action. Its texts are in `Resources/Shortcuts.xcstrings`.
+- `Shortcuts/`: the Shortcuts action.
 - `UI/`: SwiftUI screens. `-demo` launch mode feeds them sample data for screenshots.
 
 ## Pull requests

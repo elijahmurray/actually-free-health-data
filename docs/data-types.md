@@ -1,7 +1,7 @@
 # Every data type
 
 What each type is called in the payload, where it goes, and which iOS version has it. Units are fixed: the app always
-converts to the unit shown. The list matches the HealthKit identifiers of the iOS 27.3 SDK
+converts to the unit shown (`m` is meters). The list matches the HealthKit identifiers of the iOS 27.3 SDK
 (`python3 scripts/check_healthkit_types.py` checks that). The app shows only what your iOS version has.
 
 ## Activity
