@@ -7,6 +7,8 @@ final class AppModel: ObservableObject {
     @Published var log: [SyncLogEntry] = []
     @Published var status: [UUID: DestinationStatus] = [:]
     @Published var isSyncing = false
+    /// The reminder is on but iOS doesn't let the app show notifications.
+    @Published var notificationsOff = false
     @Published var selectedTab: Int = Launch.initialTab
 
     private var observers: [NSObjectProtocol] = []
@@ -106,12 +108,33 @@ final class AppModel: ObservableObject {
         guard !demo else { return }
         DestinationStore.save(destinations)
         reloadLog()
+        setReminder(settings.reminder)
+    }
+
+    // MARK: Reminder
+
+    /// Also restarts the clock, so a new destination or a shorter time gets the full period.
+    func setReminder(_ reminder: SyncReminder?) {
+        settings.reminder = reminder
+        settings.reminderSince = Date()
+        guard !demo else { return }
+        settings.save()
+        Task {
+            await checkNotifications()   // first: iOS rejects a request added before the user allows notifications
+            SyncReminder.update()
+        }
+    }
+
+    private func checkNotifications() async {
+        guard !demo, settings.reminder != nil else { notificationsOff = false; return }
+        notificationsOff = !(await SyncReminder.askPermission())
     }
 
     // MARK: Sync
 
     func appBecameActive() {
         guard settings.onboarded else { return }
+        Task { await checkNotifications() }
         sync(.appOpened)
     }
 
