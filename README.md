@@ -33,6 +33,7 @@ It's fully open source (MIT), so if it's missing something, go make it better.
 - **Keeps itself in sync:** new Health data is pushed automatically, and each destination only ever gets what it
   hasn't had yet.
 - **Shows its work:** a sync log with the last success or failure for every destination.
+- **Tells you when it stops:** an optional notification when a destination hasn't synced for 6 hours to 7 days.
 
 ### What it doesn't do
 

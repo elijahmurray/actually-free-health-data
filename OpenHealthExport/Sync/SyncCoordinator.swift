@@ -6,6 +6,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     var onboarded = false
     var types: Set<HealthType> = Set(HealthType.allCases)
     var includeRoutes = false
+    var reminder: SyncReminder?   // nil is Off
+    var reminderSince: Date?      // when the reminder or destinations last changed; earlier time does not count
 
     static func load() -> AppSettings { AppFiles.load(AppSettings.self, from: "settings.json") ?? AppSettings() }
     func save() { AppFiles.save(self, to: "settings.json") }
@@ -84,6 +86,7 @@ actor SyncCoordinator {
         let destinations = DestinationStore.load().filter(\.enabled)
         for d in destinations {
             await sync(d, settings: settings, trigger: trigger)
+            await SyncReminder.update()   // inside the loop, in case iOS cuts the sync short
         }
     }
 

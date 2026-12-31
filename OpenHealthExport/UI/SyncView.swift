@@ -36,6 +36,21 @@ struct SyncView: View {
                     } header: { Text("Destinations") } footer: {
                         Text("iOS throttles background syncs. Opening the app syncs right away.")
                     }
+
+                    Section {
+                        Picker("Sync reminder", selection: Binding(get: { model.settings.reminder },
+                                                                   set: { model.setReminder($0) })) {
+                            Text("Off").tag(SyncReminder?.none)
+                            ForEach(SyncReminder.allCases) { Text($0.title).tag(Optional($0)) }
+                        }
+                        if model.notificationsOff {
+                            Link(destination: URL(string: UIApplication.openNotificationSettingsURLString)!) {
+                                Label("Allow notifications in Settings", systemImage: "bell.slash")
+                            }
+                        }
+                    } footer: {
+                        Text("Notifies you when a destination hasn't synced for this long. A locked phone can't sync, so short times can pass overnight.")
+                    }
                 }
 
                 Section {
