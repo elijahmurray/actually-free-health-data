@@ -28,6 +28,7 @@ struct Destination: Codable, Equatable, Identifiable, Sendable {
     var url: String = ""
     var batchSize: Int = 500
     var preset: Preset?
+    var pairedTypes: Set<HealthType>? // User-approved ceiling for link-created webhooks.
     var headers: [HTTPHeader] = []   // not persisted in the JSON file; see DestinationStore
 
     // Files
@@ -36,7 +37,7 @@ struct Destination: Codable, Equatable, Identifiable, Sendable {
     var folderName: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, name, kind, enabled, types, since, url, batchSize, preset, format, folderBookmark, folderName
+        case id, name, kind, enabled, types, since, url, batchSize, preset, pairedTypes, format, folderBookmark, folderName
     }
 
     var symbol: String {

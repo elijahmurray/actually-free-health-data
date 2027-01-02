@@ -7,6 +7,7 @@ final class FakeSource: HealthDataSource, @unchecked Sendable {
     var samples: [HealthType: [MetricSample]] = [:]
     var deletions: [HealthType: [(afterIndex: Int, id: String)]] = [:]
     var fetches = 0
+    var requestedRoutes = false
     var failWith: Error?
 
     func add(_ type: HealthType, _ ids: [String]) {
@@ -15,6 +16,7 @@ final class FakeSource: HealthDataSource, @unchecked Sendable {
 
     func fetch(_ type: HealthType, anchor: Data?, since: Date?, limit: Int, includeRoutes: Bool) async throws -> FetchPage {
         fetches += 1
+        requestedRoutes = requestedRoutes || includeRoutes
         if let failWith { throw failWith }
         let start = anchor.map { Int(String(decoding: $0, as: UTF8.self))! } ?? 0
         let all = samples[type] ?? []
@@ -146,5 +148,17 @@ final class SyncEngineTests: XCTestCase {
         let r = await engine.sync(destination: dest, types: [.heartRate], target: RecordingTarget(), includeRoutes: false)
         XCTAssertEqual(r.error?.contains("locked"), true)
         XCTAssertTrue(anchors.all.isEmpty)
+    }
+}
+
+extension SyncEngineTests {
+    func testPairedScopeCeilingAndNoRoutes() async {
+        let source = FakeSource()
+        let engine = SyncEngine(source: source, anchors: MemoryAnchorStore())
+        var d = Destination.webhook(types: [.steps, .workouts])
+        d.pairedTypes = [.workouts]
+        _ = await engine.sync(destination: d, types: d.types, target: RecordingTarget(), includeRoutes: true)
+        XCTAssertEqual(source.fetches, 1)
+        XCTAssertFalse(source.requestedRoutes)
     }
 }

@@ -31,6 +31,22 @@ enum DestinationStore {
         }
     }
 
+    // Only touch the new account. Never publish an enabled destination before its secret is available.
+    static func appendPaired(_ d: Destination, to list: [Destination]) -> Bool {
+        let file = "destinations.json"
+        if FileManager.default.fileExists(atPath: AppFiles.url(file).path) {
+            guard let saved = AppFiles.load([Destination].self, from: file),
+                  saved.map(\.id) == list.map(\.id) else { return false }
+        }
+        guard let data = try? JSONEncoder().encode(d.headers) else { return false }
+        Keychain.set(data, for: d.id.uuidString)
+        guard Keychain.get(d.id.uuidString) == data, AppFiles.save(list + [d], to: file) else {
+            deleteSecrets(d.id)
+            return false
+        }
+        return true
+    }
+
     static func deleteSecrets(_ id: UUID) { Keychain.set(nil, for: id.uuidString) }
 }
 
@@ -92,8 +108,12 @@ actor SyncCoordinator {
         let result: DestinationSyncResult
         switch d.kind {
         case .webhook:
-            let client = WebhookClient(url: d.url, headers: d.headers, batchSize: d.batchSize)
-            if (try? client.validURL()) == nil {
+            let paired = d.pairedTypes != nil
+            let client = paired ? WebhookClient.pairedWebhook(d)
+                                : WebhookClient(url: d.url, headers: d.headers, batchSize: d.batchSize)
+            if paired && d.headers.isEmpty {
+                result = DestinationSyncResult(error: "Pairing credentials unavailable. Try unlocking or pair again.")
+            } else if (try? client.validURL()) == nil {
                 result = DestinationSyncResult(error: DeliveryError.badURL.errorDescription)
             } else {
                 result = await engine.sync(destination: d, types: settings.types, target: WebhookTarget(client: client),

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct OnboardingView: View {
+    var pairing = false
     @EnvironmentObject private var model: AppModel
     @State private var page = 0
     @State private var types: Set<HealthType> = Set(HealthType.allCases)
@@ -33,7 +34,10 @@ struct OnboardingView: View {
             .padding(.horizontal, 28)
             .padding(.top, 8)
             Spacer()
-            Button { withAnimation { page = 1 } } label: {
+            Button {
+                if pairing { types.removeAll() }
+                withAnimation { page = 1 }
+            } label: {
                 Text("Get started").font(.headline).frame(maxWidth: .infinity).padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
@@ -46,6 +50,9 @@ struct OnboardingView: View {
     private var picker: some View {
         NavigationStack {
             Form {
+                if pairing {
+                    Text("Choose only what you want this app to read. For step counting, turn on Steps only. You’ll choose what to share separately.")
+                }
                 Section {
                     ForEach(HealthType.allCases) { type in
                         TypeToggle(type: type, isOn: binding(type))
