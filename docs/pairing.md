@@ -1,10 +1,17 @@
 # Pair a webhook (v1)
 
-From your signed-in receiver account on the same iPhone, tap its Connect link.
-Finish normal Health setup if prompted. Check the full HTTPS address before continuing.
+Install a version of Actually Free Health Data that supports pairing. Return to your
+signed-in account on the same iPhone and tap Connect to create a fresh link.
+If asked, select only the types you need in Pick your data and allow those in Health.
+Check the website and full HTTPS address before continuing.
 Continue exchanges the code only. Check the destination again, choose types (all start
 off), then tap **Connect and enable sync**. Cancel saves nothing. If the code has
 already been exchanged, start again with a fresh link.
+
+**Connection saved** means automatic sync is enabled. To check Steps, take a short
+walk and wait for new steps in Health. Tap Done, then Sync → Sync now (all enabled
+destinations). Return to your account to verify a new reading. If Steps is missing,
+check About → Data types and the app’s read access in Health.
 
 The next normal sync can send records starting at confirmation (rounded up to the next
 second). No test or sync is triggered by pairing. Existing destinations still sync normally.

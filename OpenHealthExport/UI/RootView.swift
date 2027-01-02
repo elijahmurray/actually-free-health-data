@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct RootView: View {
+    var pairing = false
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
@@ -12,7 +13,7 @@ struct RootView: View {
                 AboutView().tabItem { Label("About", systemImage: "heart") }.tag(3)
             }
         } else {
-            OnboardingView()
+            OnboardingView(pairing: pairing)
         }
     }
 }

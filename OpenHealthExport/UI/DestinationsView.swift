@@ -275,61 +275,69 @@ struct PairingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var loading = false
     @State private var offer: PairingOffer?
+    @State private var saved = false
     @State private var selected: Set<HealthType> = []
     @State private var failure: String?
+
+    private func recipient(_ url: URL) -> some View {
+        Section("Share with") {
+            Text(verbatim: url.host ?? url.absoluteString)
+                .font(.headline).accessibilityAddTraits(.isHeader)
+            Text(verbatim: url.absoluteString).font(.footnote)
+            Text("Only continue if you made this link in your own account and recognize this website.")
+        }
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                if let failure {
+                if saved {
+                    Section("What happens next") {
+                        Text("Automatic sync is on. Delivery hasn’t been confirmed.")
+                        if selected.contains(.steps) {
+                            Text("Take a short walk with your iPhone. Wait for new steps to appear in Health.")
+                        }
+                        Text("Tap Done, open Sync and tap Sync now. This updates all enabled destinations. Then check your account for new data.")
+                        if selected.contains(.steps) {
+                            DisclosureGroup("No new steps?") {
+                                Text("In Health, tap your profile picture, then Apps → Actually Free Health Data. Check that Steps is allowed. It can take time for new steps to appear.")
+                            }
+                        }
+                    }
+                } else if let failure {
                     Text(failure)
                 } else if let offer {
-                    Section("Send automatically to") {
-                        Text(verbatim: offer.url.absoluteString)
-                        Text("Only connect if you started this on your own account and recognize this address.")
-                    }
+                    recipient(offer.url)
                     let available = offer.types.intersection(model.settings.types)
-                    if available.isEmpty {
-                        Text("No requested types are enabled. Review your choices in About and request a new link.")
+                    if model.destinations.contains(where: { $0.url == offer.url.absoluteString }) {
+                        Text("This address is already in Destinations. Close this screen and check the existing connection. Nothing was changed.")
                     } else {
-                        Section {
-                            ForEach(HealthType.sorted(available)) { type in
-                                Toggle(isOn: Binding(get: { selected.contains(type) }, set: { on in
-                                    if on { selected.insert(type) } else { selected.remove(type) }
-                                })) {
-                                    VStack(alignment: .leading) {
-                                        Text(type.title)
-                                        Text(type.subtitle).font(.caption)
-                                    }
-                                }
-                            }
-                        } footer: {
-                            Text("From now on, syncs can send selected records and deletion IDs in the background. No past samples or GPS routes. Disable or delete in Destinations to stop.")
+                        let missing = offer.types.subtracting(available)
+                        if !missing.isEmpty {
+                            let names = HealthType.sorted(missing).map(\.title).joined(separator: ", ")
+                            Text("Turned off in this app: \(names). To include these, close this screen, open About → Data types, then save your choices and get a new link from your account.")
                         }
-                        Button("Connect and enable sync") {
-                            if model.connect(offer, selected: selected) {
-                                dismiss()
-                            } else {
-                                failure = "Couldn’t save. Check Destinations for an existing webhook or request a fresh link."
-                            }
+                        if !available.isEmpty {
+                            choices(available, offer: offer)
                         }
-                        .disabled(selected.isEmpty)
                     }
                 } else if let link {
-                    Section("Pairing address") {
-                        Text(verbatim: link.endpoint.absoluteString)
-                        Text("Continue sends a one-time code to this address. No health records are included. You’ll review what to share next.")
+                    recipient(link.endpoint)
+                    Section {
+                        Text("Continue checks your link without sending health data. If you cancel after this, get a new link from your account.")
                         Button("Continue") { loading = true }.disabled(loading)
-                        if loading { ProgressView() }
+                        if loading { ProgressView("Checking link…") }
                     }
                 } else {
-                    Text("Invalid pairing link. Request a new one.")
+                    Text("This link isn’t valid. Return to your account on this iPhone and get a new link.")
                 }
             }
-            .navigationTitle("Connect webhook")
+            .navigationTitle(saved ? "Connection saved" : "Connect an account")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(saved ? "Done" : "Cancel") { dismiss() }
+                }
             }
             .task(id: loading) {
                 guard loading, let link else { return }
@@ -337,9 +345,39 @@ struct PairingView: View {
                     let result = try await link.redeem()
                     if !Task.isCancelled { offer = result }
                 } catch {
-                    failure = "Pairing failed. The code may be expired or already used. Request a new link."
+                    failure = "We couldn’t check this link. It may have expired or been used. Check your internet connection, then return to your account and get a new link."
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func choices(_ available: Set<HealthType>, offer: PairingOffer) -> some View {
+        Section {
+            ForEach(HealthType.sorted(available)) { type in
+                Toggle(isOn: Binding(get: { selected.contains(type) }, set: { on in
+                    if on { selected.insert(type) } else { selected.remove(type) }
+                })) {
+                    VStack(alignment: .leading) {
+                        Text(type.title)
+                        Text(type.subtitle).font(.caption)
+                    }
+                }
+            }
+        } header: {
+            Text("Choose what to share")
+        } footer: {
+            Text("Turn on only what you want to share. Automatic sync can send new records and deletion IDs in the background. No past samples or GPS routes. Stop sharing in Destinations.")
+        }
+        Button("Connect and enable sync") {
+            if offer.isExpired() {
+                failure = "This link expired. Return to your account and get a new link."
+            } else if model.connect(offer, selected: selected) {
+                saved = true
+            } else {
+                failure = "Couldn’t save this connection. Check Destinations before getting a new link."
+            }
+        }
+        .disabled(selected.isEmpty)
     }
 }

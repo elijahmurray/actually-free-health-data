@@ -189,6 +189,28 @@ final class PairingTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(Destination.self, from: json).pairedTypes, [.steps])
     }
 
+    func testConfirmationDeadlineAndFirstAllowedSecond() throws {
+        let endpoint = try XCTUnwrap(PairingLink(URL(string: link)!)).endpoint
+        let data = try reply(types: ["steps"])
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let expiry = try XCTUnwrap(ISO8601DateFormatter().date(from: XCTUnwrap(json["expiresAt"] as? String)))
+        let now = expiry.addingTimeInterval(-10.25)
+        let offer = try PairingOffer(data, endpoint: endpoint, now: now)
+        XCTAssertFalse(offer.isExpired(at: now))
+        XCTAssertTrue(offer.isExpired(at: expiry))
+        XCTAssertThrowsError(try offer.destination(selected: [.steps], available: [.steps], now: expiry))
+        let d = try offer.destination(selected: [.steps], available: [.steps], now: now)
+        XCTAssertEqual(d.since, expiry.addingTimeInterval(-10))
+    }
+
+    func testDisabledStepsCannotBeReplacedByAnotherEnabledType() async throws {
+        let invitation = try XCTUnwrap(PairingLink(URL(string: link)!))
+        let offer = try await invitation.redeem(using: Receiver(data: reply(types: ["steps"])))
+        for selected: Set<HealthType> in [[], [.steps], [.sleep], [.steps, .sleep]] {
+            XCTAssertThrowsError(try offer.destination(selected: selected, available: [.sleep]))
+        }
+    }
+
     func testRejectsUnsafeOffers() throws {
         let endpoint = try XCTUnwrap(PairingLink(URL(string: link)!)).endpoint
         for data in try [reply(path: "//other.example"), reply(path: "/../x"), reply(path: "/x?token=y"),

@@ -183,8 +183,10 @@ struct PairingOffer {
         reply = r
     }
 
+    func isExpired(at date: Date = Date()) -> Bool { date >= reply.expiresAt }
+
     func destination(selected: Set<HealthType>, available: Set<HealthType>, now: Date = Date()) throws -> Destination {
-        guard now < reply.expiresAt, !selected.isEmpty, selected.isSubset(of: types.intersection(available)),
+        guard !isExpired(at: now), !selected.isEmpty, selected.isSubset(of: types.intersection(available)),
               let host = url.host else { throw Invalid() }
         // Disk dates have second precision. Never round back into history.
         return Destination(name: host, kind: .webhook, types: selected,

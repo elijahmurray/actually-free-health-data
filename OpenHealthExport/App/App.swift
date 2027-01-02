@@ -12,7 +12,7 @@ struct ActuallyFreeHealthDataApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            RootView(pairing: pending?.link != nil)
                 .environmentObject(model)
                 .environmentObject(tips)
                 .tint(Brand.accent)
